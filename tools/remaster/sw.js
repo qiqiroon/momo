@@ -7,8 +7,8 @@
 //
 // キャッシュの名と配信物の一覧は、ビルドの時に下の2つの印を置き換えて埋め込む（build/vite-plugin-momo.ts の swPlugin）。
 
-const CACHE_NAME = "momo-remaster-v0.01-5c210f91949e";
-const PRECACHE = ["","assets/FredokaOne-Regular-9veppiWx.woff2","assets/IsolationProbe-DZKR8TGT.js","assets/NotoSansJP-subset-zIdWfxs3.woff2","assets/NotoSansSC-subset-BPvscAqb.woff2","assets/V01Probe-DwHejIQg.js","assets/convert.worker-bjGgEOJx.js","assets/feeder.worker-BOqAiJEY.js","assets/index-Npzn5yAf.js","assets/index-ajse9NMv.css","assets/measure.worker-BdG90Mpy.js","assets/player.worklet-ivIL6mtc.js","assets/probe-CkDACvOQ.css","assets/transportProbe.worker-2uPcunG-.js","ffmpeg/ffmpeg-core.js","ffmpeg/ffmpeg-core.wasm","i18n/err.en.json","i18n/err.ja.json","i18n/err.zh.json","i18n/help.en.json","i18n/help.ja.json","i18n/help.zh.json","i18n/ui.en.json","i18n/ui.ja.json","i18n/ui.zh.json","index.html","manifest.webmanifest"];
+const CACHE_NAME = "momo-remaster-v0.02-c4c6bb6265a0";
+const PRECACHE = ["","assets/FredokaOne-Regular-9veppiWx.woff2","assets/IsolationProbe-CAVUCX-z.js","assets/NotoSansJP-subset-zIdWfxs3.woff2","assets/NotoSansSC-subset-BPvscAqb.woff2","assets/V01Probe-DVF96rsk.js","assets/convert.worker-BHhTy1et.js","assets/feeder.worker-Dd3rmpRe.js","assets/index-BufbJ-dr.css","assets/index-CV7N7sGW.js","assets/measure.worker-tAjDzAXY.js","assets/player.worklet-CLcw5H1c.js","assets/probe-CkDACvOQ.css","assets/spectrogram.worker-lzUGAK_l.js","assets/transportProbe.worker-2uPcunG-.js","ffmpeg/ffmpeg-core.js","ffmpeg/ffmpeg-core.wasm","i18n/err.en.json","i18n/err.ja.json","i18n/err.zh.json","i18n/help.en.json","i18n/help.ja.json","i18n/help.zh.json","i18n/ui.en.json","i18n/ui.ja.json","i18n/ui.zh.json","index.html","manifest.webmanifest"];
 
 const scopeUrl = new URL(self.registration.scope);
 // MOMO Works の共通の言語ルーチン（スコープの外・同じオリジン）。オフラインでも言語の切替が動くように保存する

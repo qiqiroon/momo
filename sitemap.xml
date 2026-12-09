@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://qiqiroon.github.io/momo/games/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -146,6 +146,30 @@
   <url>
     <loc>https://qiqiroon.github.io/momo/games/life/zh/</loc>
     <lastmod>2026-11-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://qiqiroon.github.io/momo/games/cartomancy/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://qiqiroon.github.io/momo/games/cartomancy/ja/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://qiqiroon.github.io/momo/games/cartomancy/en/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://qiqiroon.github.io/momo/games/cartomancy/zh/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

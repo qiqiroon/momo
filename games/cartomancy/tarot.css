@@ -1,0 +1,312 @@
+/* MOMO Cartomancy — 見た目（MOMO Works 共通の黒・白・オレンジ。仕様書 §12.4） */
+:root {
+  --bg:#0a0a0a; --surface:#111111; --surface2:#1a1a1a;
+  --orange:#c2410c; --orange-mid:#ea580c; --orange-light:#fb923c;
+  --text:#e5e5e5; --text-muted:#737373;
+  --border:#2a2a2a; --border-strong:#444; --bg-selected:rgba(194,65,12,0.15);
+  /* 灯り（オレンジの透明度違い。新しい色ではない） */
+  --glow:rgba(234,88,12,0.10); --glow-strong:rgba(234,88,12,0.35);
+  --paper:#f2ede1; /* 線の札の紙の色（札の絵の中身。画面の部品には使わない） */
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body {
+  font-family:'Noto Sans JP',sans-serif; background:var(--bg); color:var(--text); line-height:1.8;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:48px 48px; background-attachment:fixed;
+}
+html[lang="zh-Hans"] body { font-family:'Noto Sans SC','Noto Sans JP',sans-serif; }
+body::before { content:''; position:fixed; inset:0; background:var(--bg); opacity:.85; pointer-events:none; z-index:0; }
+/* 卓を照らす灯り：わずかにゆらぐ */
+body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(ellipse 60% 45% at 50% 42%, var(--glow), transparent 70%);
+  animation:flicker 9s ease-in-out infinite; }
+@keyframes flicker { 0%,100%{opacity:.9} 18%{opacity:1} 31%{opacity:.82} 47%{opacity:.97} 63%{opacity:.86} 80%{opacity:1} }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:none} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+@keyframes appear { from{opacity:0} to{opacity:1} }
+[hidden] { display:none !important; }
+
+/* 上の帯：見出しは左上、歯車と言語は右上 */
+#top { position:relative; z-index:450; /* 言語と歯車は、窓（音の確認・拡大・クレジット）が開いていても押せるように、窓より上に置く（2026-12-07） */ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:0 16px; }
+.site-header { display:flex; align-items:flex-start; gap:10px; margin:14px 0 0; animation:fadeDown .4s ease-out; }
+.cat-icon { width:57px; height:62px; flex-shrink:0; }
+.title-block { display:flex; flex-direction:column; align-items:flex-start; line-height:1; }
+h1 { font-family:'Fredoka One',cursive; font-size:clamp(1.4rem,4.6vw,2.6rem); font-weight:400; letter-spacing:.02em; line-height:1; display:flex; align-items:baseline; gap:.3em; margin:0; }
+h1 .momo { color:var(--text); } h1 .tarot { color:var(--orange-mid); }
+h1 .version-tag { color:var(--text-muted); font-size:.28em; letter-spacing:.04em; align-self:flex-end; padding-bottom:.2em; }
+.subtitle { font-family:'Fredoka One','Noto Sans SC',cursive; color:#888888; font-size:16px; margin:2px 0 0; min-height:1.2em; animation:fadeDown .5s ease-out; }
+.top-right { display:flex; align-items:center; gap:6px; margin-top:10px; flex-shrink:0; }
+@media (max-width:420px) { /* 狭い画面では見出しを少し小さくして、歯車と言語の欄を画面に収める */
+  #top { padding:0 10px; }
+  .site-header { gap:6px; min-width:0; }
+  .cat-icon { width:44px; height:48px; }
+  h1 { font-size:min(1.55rem, 4.4vw); gap:.25em; } /* 名前が MOMO Cartomancy に長くなったので、幅に合わせて縮める（2026-12-07） */
+  .subtitle { font-size:13px; }
+}
+.lang-select { background:var(--surface2); border:1px solid var(--border-strong); color:var(--text); font-size:12px; padding:4px 8px; border-radius:4px; cursor:pointer; font-family:'Noto Sans JP',sans-serif; outline:none; }
+.lang-select:focus { border-color:var(--orange); }
+#gear-btn { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; background:rgba(10,10,10,.85); border:.5px solid var(--border-strong); border-radius:50%; color:var(--text-muted); cursor:pointer; padding:0; transition:.15s; }
+#gear-btn:hover { color:var(--orange-mid); border-color:var(--orange); background:var(--surface2); }
+#gear-btn svg { width:16px; height:16px; pointer-events:none; }
+#settings { position:absolute; right:16px; top:48px; z-index:300; width:270px; background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; padding:12px 14px; box-shadow:0 8px 24px rgba(0,0,0,.6); }
+.set-title { font-size:.75rem; font-weight:700; letter-spacing:.14em; color:var(--orange); margin:6px 0; }
+.vol { margin:8px 0; font-size:.82rem; }
+.vol .hd { display:flex; justify-content:space-between; color:var(--text); }
+.vol .hd span:last-child { color:var(--text-muted); }
+.vol-line { display:flex; align-items:center; gap:10px; margin-top:4px; }
+.vol-line input[type=range] { flex:1; -webkit-appearance:none; appearance:none; height:6px; background:var(--surface2); border:1px solid var(--border-strong); border-radius:3px; outline:none; }
+.vol-line input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:16px; height:16px; background:var(--orange-mid); border-radius:50%; border:2px solid var(--text); cursor:pointer; }
+.vol-line input[type=range]::-moz-range-thumb { width:16px; height:16px; background:var(--orange-mid); border-radius:50%; border:2px solid var(--text); cursor:pointer; }
+.mute-chk { font-size:.75rem; color:var(--text-muted); white-space:nowrap; cursor:pointer; }
+.auto-chk { display:block; margin-top:12px; white-space:normal; font-size:.8rem; color:var(--text); }
+.auto-note { margin:4px 0 0 1.5em; font-size:.7rem; line-height:1.5; color:var(--text-muted); }
+/* 全自動モードで進めている間は、山・帯・札・ボタンを押せなくする（tarot.js の autoRun） */
+body.autoplay #st1, body.autoplay #st2 { pointer-events:none; }
+.set-select { width:100%; background:var(--surface2); border:1px solid var(--border-strong); color:var(--text); font:inherit; font-size:.82rem; padding:4px 6px; border-radius:4px; }
+
+/* クレジット */
+.cred-row { margin-top:12px; border-top:1px solid var(--border); padding-top:10px; text-align:center; }
+.credit-link { color:var(--orange-light); font-size:.82rem; text-decoration:none; }
+.credit-link:hover { text-decoration:underline; }
+#ovCredits { position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:24px; }
+.music-box.cred-box { max-width:420px; }
+.cred-scroll { max-height:60vh; overflow-y:auto; font-size:.8rem; color:var(--text-muted); }
+.cred-scroll h3 { font-size:.75rem; font-weight:700; letter-spacing:.14em; color:var(--orange); margin:12px 0 2px; }
+.cred-scroll p { margin:0; line-height:1.7; }
+.cred-scroll a { color:var(--orange-light); }
+.cred-scroll .cred-w { color:var(--text); } /* 名前（アプリ・MOMO Works・Twila Moon・Cat Companions・BGM）は白（2026-12-08 利用者の指示） */
+/* 読み：札の横に名前・正逆・意味・文。横が余れば文は札の下へ回り込む */
+.rblock { overflow:hidden; margin:0 0 4px; }
+.rthumb { float:left; width:min(26%, 118px); /* 文より大きく見えたので少し小さく（2026-12-07） */ aspect-ratio:var(--ar); position:relative; margin:4px 14px 6px 0; filter:drop-shadow(0 0 10px var(--glow)); }
+.rthumb .f { position:absolute; inset:0; border-radius:6px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:var(--text); color:var(--bg); font-size:.8rem; font-weight:700; text-align:center; padding:4px; }
+.rthumb .f.pic { padding:0; background:var(--paper); }
+.rthumb .f.rv .nm { transform:rotate(180deg); }
+.rname { font-weight:700; font-size:1rem; color:var(--text); line-height:1.4; margin:2px 0 2px; }
+.ror { font-size:.78rem; font-weight:500; color:var(--orange-light); margin-left:10px; }
+.reading .rcore { color:var(--text-muted); font-size:.85rem !important; }
+.table.done .rthumb, #spread.locked .cell.open { cursor:zoom-in; }
+.tap-hint { font-size:.75rem; color:var(--text); } /* グレーでは読めなかったので白に（2026-12-07） */
+/* 札の拡大の窓 */
+#ovCard { position:fixed; inset:0; z-index:410; background:rgba(0,0,0,.8); display:flex; align-items:center; justify-content:center; padding:16px; }
+.music-box.card-box { max-width:820px; max-height:92vh; overflow-y:auto; }
+.card-box > .row { position:sticky; bottom:-18px; margin:12px -20px -18px !important; padding:10px 0 12px; background:var(--surface); border-top:1px solid var(--border, #333); } /* 閉じるをいつも押せるように（2026-12-07） */
+.cb-wrap { display:flex; gap:20px; align-items:flex-start; }
+.cb-img { flex:0 0 auto; width:min(44%, 340px); aspect-ratio:var(--ar); position:relative; }
+.cb-img .f { position:absolute; inset:0; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:var(--text); color:var(--bg); font-weight:700; }
+.cb-img .f.pic { background:var(--paper); }
+.cb-img .f.rv .nm { transform:rotate(180deg); }
+.cb-text { flex:1; min-width:0; font-size:.85rem; color:var(--text-muted); }
+.cb-text h2 { margin:0 0 6px; font-size:1.1rem; color:var(--text); }
+.cb-text h3 { font-size:.75rem; font-weight:700; letter-spacing:.14em; color:var(--orange); margin:12px 0 2px; }
+.cb-text p { margin:0 0 4px; line-height:1.7; }
+.cb-text b { color:var(--text); }
+.cb-text .kw { font-size:.78rem; }
+/* 正逆の両方（2026-12-07）：今回の置き方を白、反対をグレー */
+.cb-text .om { margin:6px 0 10px; }
+.cb-text .omh { font-size:.74rem; font-weight:700; color:var(--orange-light); margin-bottom:1px; }
+.cb-text .om.cur, .cb-text .om.cur p, .cb-text span.cur { color:var(--text); }
+.cb-text .om.other, .cb-text .om.other p, .cb-text span.other { color:#6f6f6f; }
+.cb-text .om.other .omh { color:#8a5a3c; }
+.cb-nav { gap:10px; }
+.cb-nav .cb-step { min-width:48px; font-size:1rem; }
+/* INDEX（2026-12-08）：札の名前の一覧 */
+.cb-nav .cb-idx { letter-spacing:.08em; font-size:.8rem; }
+.cb-nav .cb-idx.on { background:var(--orange); color:#000; border-color:var(--orange); opacity:1; }
+.cb-wrap[hidden], .cb-index[hidden] { display:none !important; }
+.cb-index h3 { font-size:.75rem; font-weight:700; letter-spacing:.14em; color:var(--orange); margin:14px 0 6px; }
+.cb-index h3:first-child { margin-top:0; }
+/* キャットデッキの INDEX：札の名前／猫種／猫の名前 の切り替え（2026-12-08） */
+.ix-tabs { position:sticky; top:-18px; z-index:2; display:flex; gap:6px; margin:-18px -20px 12px; padding:12px 20px 10px; background:var(--surface); border-bottom:1px solid var(--border, #333); }
+.ix-tabs .ix-tab { flex:1; font-size:.8rem; padding:7px 6px; color:var(--text); border-color:#444; background:transparent; }
+.ix-tabs .ix-tab.on { background:var(--orange); border-color:var(--orange); color:#000; font-weight:700; }
+.ix-rows { } /* 1列（辞書順を上から下へ読むだけにする。2列は横読み・縦読みのどちらも窓の中で行き来が要った） */
+.ix-row { display:flex; gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px solid #2a2a2a; }
+.ix-key { flex:0 0 min(42%, 260px); font-size:.82rem; color:var(--text-muted); overflow-wrap:anywhere; }
+.ix-cards { flex:1; display:flex; flex-wrap:wrap; gap:4px; }
+.cb-index .ix-cards .ix { padding:4px 8px; }
+.ix-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; }
+.cb-index .ix { text-align:left; font-size:.82rem; padding:7px 10px; min-width:0; color:var(--text); border-color:#444; background:transparent; }
+@media (max-width:600px) { .ix-grid { grid-template-columns:1fr 1fr; } .cb-index .ix { font-size:.76rem; padding:6px 8px; } }
+.cb-index .ix:hover { border-color:var(--orange); }
+.cb-index .ix.cur { border-color:var(--orange); background:var(--orange); color:#000; font-weight:700; }
+@media (max-width:600px) { .cb-wrap { flex-direction:column; align-items:center; } .cb-img { width:min(70%, 260px); } }
+/* 音楽を再生しますか */
+#ovMusic { position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:24px; }
+.music-box { width:100%; max-width:340px; background:var(--surface); border:1px solid var(--orange); border-radius:12px; padding:18px 20px; box-shadow:0 0 30px var(--glow); animation:fadeUp .35s ease-out; }
+.music-box h2 { margin:0 0 6px; font-size:1rem; color:var(--text); }
+.music-box p { margin:0 0 8px; font-size:.82rem; color:var(--text-muted); }
+
+main { position:relative; z-index:1; max-width:760px; margin:0 auto; padding:0 16px 60px; display:flex; flex-direction:column; align-items:center; }
+.proto { font-size:.75rem; color:var(--text-muted); text-align:center; margin:14px 0 0; }
+.notice { text-align:center; color:var(--orange-light); font-size:.9rem; margin:18px 0 0; animation:appear 1.2s ease-out; }
+.table { width:100%; --ar:2 / 3; } /* --ar：札の縦横の比。札の組ごとに変える */
+.scene { margin:18px 0; animation:fadeUp .6s ease-out; }
+.say { text-align:center; color:var(--text-muted); font-size:.875rem; margin:0 0 10px; }
+.say b { color:var(--text); font-weight:500; }
+button { font:inherit; font-size:.9rem; padding:8px 18px; border-radius:8px; border:1px solid var(--orange); background:transparent; color:var(--orange-light); cursor:pointer; touch-action:manipulation; transition:background .2s,color .2s; }
+button:hover:not(:disabled) { background:var(--bg-selected); color:var(--orange-mid); }
+button.main { background:var(--orange); color:var(--text); }
+button.main:hover:not(:disabled) { background:var(--orange-mid); color:var(--text); }
+button:disabled { opacity:.35; cursor:default; }
+.row { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; margin:10px 0; }
+.dev { font-size:.7rem; padding:2px 10px; border-color:var(--border-strong); color:var(--text-muted); }
+
+/* 札の裏：黒地にオレンジの細い線（仮。180°回しても同じ形） */
+.back { background-color:var(--surface);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Crect x='2.5' y='2.5' width='35' height='55' rx='2' fill='none' stroke='%23c2410c' stroke-width='.6'/%3E%3Ccircle cx='20' cy='30' r='11' fill='none' stroke='%23c2410c' stroke-width='.5'/%3E%3Ccircle cx='20' cy='30' r='5.5' fill='none' stroke='%23c2410c' stroke-width='.5'/%3E%3Cpath d='M20 8 L20 52 M6 30 L34 30 M8 12 L32 48 M32 12 L8 48' stroke='%23c2410c' stroke-width='.3' opacity='.7'/%3E%3C/svg%3E");
+  background-size:100% 100%; border:1px solid var(--border-strong); }
+
+/* 山 */
+.stack { position:relative; width:96px; height:144px; margin:6px auto 2px; filter:drop-shadow(0 0 18px rgba(147,51,234,.55)); } /* 混ぜる山の後ろの光は紫（2026-12-07 利用者の指示） */
+.stack .card { position:absolute; inset:0; border-radius:7px; }
+.stack.shuf .l { animation:splitL .28s ease-in-out infinite; }
+.stack.shuf .r { animation:splitR .28s ease-in-out infinite; }
+@keyframes splitL { 0%,100%{transform:translate(0,0)} 45%{transform:translate(-30px,4px) rotate(-6deg)} }
+@keyframes splitR { 0%,100%{transform:translate(3px,3px)} 45%{transform:translate(32px,6px) rotate(6deg)} }
+/* 切る：上の束を持ち上げて横へ外し、下へ差し込む。下の束がせり上がる */
+.stack.cutting .l { animation:cutTop 1s ease-in-out forwards; }
+.stack.cutting .r { animation:cutBottom 1s ease-in-out forwards; }
+@keyframes cutTop { 0%{transform:translate(0,0);z-index:3} 30%{transform:translate(0,-14px);z-index:3} 55%{transform:translate(84px,-14px) rotate(4deg);z-index:3} 60%{transform:translate(84px,-14px) rotate(4deg);z-index:0} 100%{transform:translate(5px,5px);z-index:0} }
+@keyframes cutBottom { 0%,55%{transform:translate(3px,3px)} 100%{transform:translate(0,0)} }
+/* 回す：上の束を持ち上げ、平面のまま半回転させて戻す */
+.stack.rotating .l { animation:rotTop 1.1s ease-in-out; }
+@keyframes rotTop { 0%{transform:none} 25%{transform:translate(0,-16px)} 75%{transform:translate(0,-16px) rotate(180deg)} 100%{transform:rotate(180deg)} }
+.count { text-align:center; font-size:.8rem; color:var(--text-muted); }
+.bar { position:relative; height:30px; margin:30px auto 4px; max-width:520px; border-radius:4px; cursor:pointer; border:1px solid var(--border-strong);
+  background:repeating-linear-gradient(90deg,var(--surface2) 0 3px,var(--border) 3px 4px); }
+.bar .mk { position:absolute; top:-6px; bottom:-6px; width:2px; background:var(--orange-mid); display:none; box-shadow:0 0 8px var(--glow-strong); }
+.bar .lb { position:absolute; top:-24px; font-size:.75rem; color:var(--orange-light); transform:translateX(-50%); white-space:nowrap; display:none; }
+.bar-ends { display:flex; justify-content:space-between; max-width:520px; margin:0 auto; font-size:.7rem; color:var(--text-muted); }
+
+/* 広げた札 */
+.spread { display:grid; grid-template-columns:repeat(13,1fr); gap:8px 4px; padding-top:4px; justify-content:center; }
+.cell { position:relative; aspect-ratio:var(--ar); perspective:500px; cursor:pointer; opacity:0; animation:appear .35s ease-out forwards; }
+.cell .in { position:relative; width:100%; height:100%; transition:transform .8s ease-in-out; transform-style:preserve-3d; }
+.cell.open .in { transform:rotateY(180deg); }
+.cell .b, .cell .f { position:absolute; inset:0; border-radius:3px; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.cell .f { transform:rotateY(180deg); background:var(--text); color:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:9px; font-weight:700; line-height:1.1; text-align:center; }
+.cell .f i { font-style:normal; color:var(--orange); font-size:8px; }
+.cell.sel .b { border-color:var(--orange-mid); box-shadow:0 0 10px var(--glow-strong); }
+.cell.sel { transform:translateY(-3px); }
+.cell.taken .b { opacity:.15; }
+.cell.taken.open .f { outline:2px solid var(--orange-mid); outline-offset:1px; }
+.cell .tag { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:.68rem; color:var(--orange-light); font-weight:700; pointer-events:none; white-space:nowrap; text-shadow:0 0 4px var(--bg),0 0 4px var(--bg); z-index:2; }
+.cell .tag:empty { display:none; }
+.cell.taken .tag { top:auto; bottom:0; transform:translate(-50%,40%); background:rgba(10,10,10,.85); padding:0 3px; border-radius:3px; line-height:1.3; }
+.spread.locked .cell { cursor:default; }
+/* 札の大きさと列の数は tarot.js の fitSpread が画面に合わせて決める（スクロールしなくても78枚が全部見える） */
+.spread.tiny .cell .tag { font-size:.55rem; }
+.spread.tiny .cell.sel { transform:translateY(-2px); }
+
+/* 札の表の絵。逆位置は絵を180°回す。線の札は絵の地が透明なので紙の色を敷く */
+.f.pic { padding:0; overflow:hidden; background:var(--paper); }
+.f.pic img { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; user-select:none; -webkit-user-select:none; }
+.f.pic.rv img { transform:rotate(180deg); }
+.f.pic .alt { display:none; }
+.f.pic.broken img { display:none; }
+.f.pic.broken .alt { display:block; color:var(--bg); font-size:.8rem; font-weight:700; padding:4px; text-align:center; } /* 絵が出なくても名前は出す */
+.cell .f.pic.broken .alt { font-size:7px; }
+
+/* 3枚 */
+.three { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; max-width:540px; margin:0 auto; transition:max-width .9s ease-in-out; }
+.slot { text-align:center; }
+.slot .pos { font-size:.75rem; color:var(--orange); letter-spacing:.14em; font-weight:700; }
+.flip { perspective:700px; aspect-ratio:var(--ar); filter:drop-shadow(0 0 16px var(--glow)); }
+.flip .in { position:relative; width:100%; height:100%; transition:transform .55s ease-in-out; transform-style:preserve-3d; }
+.flip.open .in { transform:rotateY(180deg); }
+.flip.still .in { transition:none; }
+.flip .b, .flip .f { position:absolute; inset:0; border-radius:8px; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.flip .f { transform:rotateY(180deg); background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center; padding:8px; border:1px solid var(--orange); text-align:center; }
+.flip .f.pic { padding:0; border-color:var(--border-strong); }
+.flip .f .nm { font-weight:700; font-size:.95rem; }
+.flip .f.rv .nm { transform:rotate(180deg); }
+.slot .or { font-size:.78rem; min-height:1.5em; color:var(--text-muted); margin-top:4px; }
+
+/* 読み */
+.reading { max-width:560px; margin:0 auto; width:100%; }
+.reading .lbl { display:flex; align-items:center; gap:12px; margin:22px 0 6px; }
+.reading .lbl span { font-size:.92rem; font-weight:700; letter-spacing:.16em; color:var(--orange); } /* 少しだけ目立たせる（2026-12-07。前は .75rem で目に入らなかった） */
+.reading .lbl::after { content:''; flex:1; height:1px; background:linear-gradient(90deg, rgba(194,65,12,.55), var(--border) 60%); }
+.reading p { margin:0 0 4px; font-size:.95rem; }
+.reading .kw { font-size:.78rem; color:var(--text-muted); }
+.s { opacity:0; animation:appear 1.2s ease-out forwards; }
+.ledger { max-width:560px; margin:10px auto 0; border-top:1px solid var(--border); padding-top:10px; font-size:.8rem; color:var(--text-muted); }
+.ledger .lt { color:var(--orange); font-weight:700; letter-spacing:.14em; font-size:.75rem; }
+.ledger div { display:flex; gap:12px; } .ledger time { color:var(--orange); font-variant-numeric:tabular-nums; flex-shrink:0; }
+.hint { text-align:center; font-size:.75rem; color:var(--text-muted); margin-top:16px; }
+#revealed button { margin-left:8px; padding:2px 12px; font-size:.8rem; }
+
+/* めくったあとの配置（tarot.js の fitReading）。縦長：上に小さめの3枚・下に読み／横長：左に3枚・右に読み */
+.table.reading #st3 { margin:10px 0 0; }
+.table.reading .three { gap:10px; }
+.table.reading .reading .lbl { margin:12px 0 2px; }
+.table.reading .reading p { font-size:.9rem; line-height:1.7; }
+.table.side { display:grid; grid-template-columns:42% 1fr; column-gap:28px; align-items:start; }
+.table.side > #st2, .table.side > #st5 { grid-column:1 / -1; }
+.table.side > #st3 { grid-column:1; position:sticky; top:12px; margin-top:18px; }
+.table.side > #st4 { grid-column:2; margin-top:8px; max-width:none; }
+.table.side > #st1 { grid-column:1 / -1; }
+@media (max-width:600px) {
+  .table.reading .reading p { font-size:.86rem; line-height:1.65; }
+  .table.reading .slot .pos, .table.reading .slot .or { font-size:.68rem; }
+}
+
+/* 始めの場面：札の絵を選ぶ（歯車の設定と同じもの） */
+/*   2026-12-07：選ぶと消える。大きくし、猫の絵を少し大きく（ノーマルは細長いので、横幅をそろえると猫が小さく見えた。
+     猫の横幅を少しだけ広げて高さの差を縮める。横幅の違いは目立たない程度） */
+.deck-pick { display:flex; gap:18px; justify-content:center; margin:6px 0 20px; }
+.deck-pick button { display:flex; flex-direction:column; align-items:center; gap:10px; padding:14px 16px 12px; background:transparent; border:1px solid var(--line, #333); border-radius:10px; color:var(--text-muted); font-size:1rem; cursor:pointer; }
+.deck-pick button[aria-pressed="true"] { border-color:var(--orange); color:var(--text); box-shadow:0 0 0 1px var(--orange) inset; }
+.deck-pick button:hover { border-color:var(--orange); }
+.deck-pick .dp-img { display:block; width:100px; border-radius:5px; overflow:hidden; background:var(--paper); }
+.deck-pick [data-deck="cat"] .dp-img { width:110px; background:transparent; } /* もう一声大きく（2026-12-07）。高さがノーマルとほぼ同じ */
+@media (max-width:380px) { .deck-pick { gap:12px; } .deck-pick .dp-img { width:92px; } .deck-pick [data-deck="cat"] .dp-img { width:101px; } }
+.deck-pick .dp-img img { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+/* 選ぶことが次の一歩なので、選ばれていない側も薄くしない（2026-12-07） */
+
+.cred-note { font-size:.75rem; color:var(--text-muted); }
+
+.reading .rhint { margin:4px 0 0; font-size:.75rem; color:var(--text); } /* 拡大できることの小さな案内（2026-12-07） */
+
+/* 札を選ぶ案内（2026-12-07）：白く大きく。浮かせる形は、送ると上の段の札を隠すのでやめた（広げた山は案内とボタンごと1画面に収まるので、送らなければいつも見える） */
+#say2 { color:var(--text); font-size:1.02rem; margin:0 auto 10px; }
+#say2 b { color:var(--orange-light); }
+/* 窓は見出しの下から（見出しの言語と歯車を窓の上に出したので、窓の中身が見出しに隠れないように） */
+#ovMusic, #ovCredits, #ovCard { padding-top:84px; }
+.music-box.card-box { max-height:calc(100dvh - 100px); }
+/* 猫デッキの絵は四隅を透明に抜いてある（make-cat-images.py）。地を敷かず、枠線も付けない */
+html[data-deck="cat"] .f.pic { background:transparent; border-color:transparent; }
+/* 言語の欄と歯車は、ページを送っても画面の右上に留める（2026-12-07 利用者の指示：常に選べるように）。
+   見出しの右側には、その分の幅を空けておく */
+.top-right { position:fixed; top:max(10px, env(safe-area-inset-top)); right:16px; margin-top:0; z-index:460; padding:3px; border-radius:10px; background:rgba(12,12,12,.82); }
+#top { padding-right:150px; }
+#settings { position:fixed; right:16px; top:calc(max(10px, env(safe-area-inset-top)) + 44px); z-index:460; max-height:calc(100dvh - 70px); overflow-y:auto; }
+@media (max-width:420px) {
+  .top-right { right:8px; }
+  #top { padding-right:128px; }
+  #settings { right:8px; width:min(270px, calc(100vw - 16px)); }
+}
+/* 猫デッキの裏（2026-12-07 利用者が作った模様 cat4/back/MOMO_Tarot_back_v3.svg の写し。180°回しても同じ形）。
+   四隅は SVG の側で丸く透明（rx 18/480×720）なので、地を敷かず、枠の丸みもそれに合わせる */
+html[data-deck="cat"] .back { background:url("cards/back-cat.svg") center / 100% 100% no-repeat transparent; border-color:transparent; border-radius:3.75% / 2.5%; }
+/* ノーマルデッキの裏も同じ模様（2026-12-07 利用者の決定）。札が縦長（543:905）なので、上下に紺を足した back-line.svg（480×800） */
+html[data-deck="line"] .back { background:url("cards/back-line.svg") center / 100% 100% no-repeat transparent; border-color:transparent; border-radius:3.75% / 2.25%; }
+/* 拡大の窓は大きさを固定する（2026-12-07 利用者の指示）。札ごとに説明の長さが違っても、▲▼で移ったとき窓とボタンが動かない。長い分は窓の中で送る */
+.music-box.card-box { width:min(820px, 100%); height:min(calc(100dvh - 100px), 860px); max-height:none; display:flex; flex-direction:column; }
+.card-box > .cb-wrap { flex:0 0 auto; }
+.card-box > .row { margin-top:auto !important; } /* 中身が短い札でも、ボタンはいつも窓の下端 */
+
+/* 3枚を選んだときに札の上に出る「過去・現在・未来」：大きく、文字の下を黒く塗る（2026-12-07） */
+.cell .tag { font-size:.9rem; background:rgba(0,0,0,.88); padding:1px 5px; border-radius:4px; line-height:1.35; text-shadow:none; }
+.spread.tiny .cell .tag { font-size:.72rem; padding:0 3px; }
+/* 「札を押すと拡大表示」は、出たときに数回点滅して気づかせる（2026-12-07） */
+.tap-hint.blink { animation:hintBlink .55s ease-in-out 4; }
+@keyframes hintBlink { 0%,100% { opacity:1; } 50% { opacity:.15; } }
+
+/* 起動の演出（2026-12-07）。ページを開いた瞬間から黒い幕で覆う（読み込みの途中の画面を見せない） */
+#intro { position:fixed; inset:0; z-index:2000; background:#000; overflow:hidden; cursor:pointer; transition:opacity .4s ease; }
+#intro.out { opacity:0; pointer-events:none; }
+#intro .intro-pile img { position:absolute; left:50%; top:50%; width:min(26vw, 120px); height:auto; margin-left:max(-13vw, -60px); margin-top:max(-19.5vw, -90px); will-change:transform; filter:drop-shadow(0 4px 10px rgba(0,0,0,.7)); }
+#intro .intro-title { position:absolute; left:0; right:0; bottom:16%; margin:0; text-align:center; color:var(--text); font-size:clamp(1.3rem, 5vw, 2rem); font-weight:700; letter-spacing:.12em; opacity:0; transition:opacity .35s ease; text-shadow:0 0 18px rgba(147,51,234,.7); }
+#intro .intro-title.on { opacity:1; }

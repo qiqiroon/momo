@@ -12,7 +12,7 @@
   //   混ぜる＝deal（押している間だけ繰り返す）／札が動く＝しゅっ（合成）／札を置く＝pa／重ねる・切る・回す＝bishi／めくる＝pero
   var SFX = { deal: 'se/se-deal.mp3', bishi: 'se/se-bishi.mp3', pa: 'se/se-pa.mp3', pero: 'se/se-pero.mp3' };
   var KEY = 'momoTarot.audio';
-  var st = { bgm: 40, sfx: 60, bgmMute: false, sfxMute: false };
+  var st = { bgm: 60, sfx: 80, bgmMute: false, sfxMute: false }; // 初めの音量（2026-12-09 v0.02 で 40・60 から上げた。2乗の効き方で全体が花札より約11dB小さかったため。利用者 Q22＝B）
   try { var o = JSON.parse(localStorage.getItem(KEY)); if (o) for (var k in st) if (k in o) st[k] = o[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 

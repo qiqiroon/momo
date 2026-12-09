@@ -744,6 +744,19 @@
   $('musicNo').onclick = function () { $('ovMusic').hidden = true; S.enable(false); reflectVol(); afterMusic(); };
   S.bindVisibility(function () { if (AUTO) S.resume(); else askMusic(); }); // 1時間以上ぶりの復帰も、全自動なら確かめずに鳴らす
 
+  // 画面を消さない（2026-12-09 利用者の指示：スクリーンセーバーの抑止）。Screen Wake Lock で、このページが前に出ている間は画面を点けたままにする。
+  //   画面が隠れると、ブラウザが自動で手放すので、戻ったらもう一度頼む。使えないブラウザでは何もしない
+  var wakeLock = null;
+  function keepScreenOn() {
+    if (wakeLock || document.hidden || !('wakeLock' in navigator)) return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      wakeLock = l; l.addEventListener('release', function () { wakeLock = null; });
+    }).catch(function () {});
+  }
+  keepScreenOn();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) keepScreenOn(); });
+  window.addEventListener('pointerdown', keepScreenOn, true); // 操作のあとでないと頼めないブラウザのため
+
   // 手元で試すとき、または URL に ?debug=1 を付けたときだけ：その日の記録を消して、もう一度引けるようにする
   //   （2026-12-09 利用者の指示。公開後も同じ日に引き直して確かめられるように。&debug=1 でもよい）
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]debug=1(&|$)/.test(location.search)) {

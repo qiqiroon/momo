@@ -47,7 +47,7 @@ body::before {
 }
 
 /* 言語切り替え（v1.10: プルダウン化 cat-lang-spec.txt準拠） */
-#lang-switcher { position: fixed; top: 8px; right: 12px; z-index: 200; }
+#lang-switcher { position: fixed; top: 8px; right: 12px; z-index: 200; display: flex; gap: 6px; align-items: center; }
 #lang-select {
     background: var(--surface2);
     border: 1px solid var(--border-strong);
@@ -630,3 +630,336 @@ footer { margin-top: auto; padding: 40px 0; font-size: 12px; color: var(--text-m
 .foot-links a{font-size:12px;color:var(--orange-light);text-decoration:none;}
 .foot-links a:hover{text-decoration:underline;}
 @media (max-width:640px){.site-footer-inner{padding:0 14px;}}
+
+/* ───────── v2.07: 1画面化（フォルダ選択 / 一括取込 / 曲の一覧 / 候補の窓） ───────── */
+.folder-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.folder-name { font-size: 13px; color: var(--text); word-break: break-all; }
+
+.batch-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.batch-status { font-weight: bold; color: var(--orange-mid); font-size: 14px; }
+#log.batch-log { height: 180px; }
+
+.song-list {
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 6px;
+    margin-bottom: 20px;
+}
+.song-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+}
+.song-row:hover { background: var(--surface2); }
+.song-row.selected { border-color: var(--orange); background: var(--bg-selected); }
+.song-track {
+    flex: 0 0 2.2em;
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.song-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.song-row-main .song-title, .song-row-main .song-meta {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.song-kind {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+}
+.song-row.kind-existing .song-kind { color: var(--orange-light); border-color: var(--orange); }
+.song-row.kind-new .song-kind { color: #fff; background: var(--orange); border-color: var(--orange); }
+.song-row.kind-text .song-kind { color: #81c995; border-color: #3d6b4a; }
+.song-row.kind-none .song-row-main .song-title,
+.song-row.kind-disabled .song-row-main .song-title { color: var(--text-muted); }
+
+/* 現在行の時刻（打ち込める） */
+.adjust-row input.line-time-input {
+    flex: 0 0 auto;
+    width: 6.5em;
+    padding: 6px 8px;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--orange-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.adjust-row input.line-time-input:focus { border-color: var(--orange); outline: none; }
+.adjust-row input.line-time-input:disabled { color: var(--text-muted); }
+
+/* 候補を選ぶ窓 */
+.cand-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.cand-modal.hidden { display: none; }
+.cand-box {
+    background: var(--surface);
+    border: 1px solid var(--orange);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: left;
+}
+.cand-title { font-weight: 700; color: var(--orange-light); margin-bottom: 10px; }
+.cand-source {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 12px;
+}
+.cand-source-head { font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+.cand-props {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px 12px;
+    margin: 0;
+}
+.cand-props dt { color: var(--text-muted); }
+.cand-props dd { margin: 0; color: var(--text); word-break: break-all; }
+.cand-list { flex: 1 1 auto; overflow-y: auto; min-height: 120px; }
+.cand-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+}
+.cand-card:hover { border-color: var(--orange); }
+.cand-card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cand-card-head .momo-btn { padding: 8px 14px; font-size: 12px; flex: 0 0 auto; }
+.cand-preview {
+    margin: 8px 0 0;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+.cand-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+
+/* ───────── v2.07b (改修26121517): 一覧の下の2タブ・位置の固定 ───────── */
+.work-area { margin-top: 4px; }
+.work-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--orange);
+}
+.work-tab {
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: -1px;
+    font-family: inherit;
+}
+.work-tab:hover { color: var(--orange-light); }
+.work-tab.active {
+    background: var(--surface);
+    color: var(--orange-light);
+    border-color: var(--orange);
+    border-bottom: 1px solid var(--surface);
+}
+.work-pane {
+    border: 1px solid var(--orange);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 16px;
+}
+/* 取込ボタンと0秒追加は、曲の題名より上の決まった場所に置く（題名の長さで動かない） */
+.song-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    min-height: 44px;
+}
+.song-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+    text-align: left;
+    min-width: 0;
+}
+.song-head .song-title, .song-head .song-meta {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 1.4em;
+}
+.is-disabled .toggle-inline, .is-disabled label { opacity: 0.5; }
+.info-add-row input[type="text"]:disabled { opacity: 0.5; }
+.lyrics-placeholder {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ───────── v2.07c (改修26121518): HELP ボタンと使い方の窓 ───────── */
+.help-btn {
+    /* v2.07e: 言語ボタン（#lang-select）と同じ見た目（黒地に白字） */
+    background: var(--surface2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    outline: none;
+    align-self: stretch;   /* 横の言語ボタンと高さをそろえる */
+}
+.help-btn:hover, .help-btn:focus { border-color: var(--orange); }
+.help-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.help-modal.hidden { display: none; }
+.help-box {
+    background: var(--surface);
+    border: 1px solid var(--orange);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    text-align: left;
+}
+.help-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+}
+.help-title { font-weight: 700; color: var(--orange-light); font-size: 16px; }
+.help-close {
+    background: none;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.help-close:hover { border-color: var(--orange); color: var(--orange-light); }
+.help-body {
+    overflow-y: auto;
+    padding: 4px 20px 20px;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+}
+.help-body h3 {
+    font-size: 15px;
+    color: var(--orange-light);
+    margin: 20px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+}
+.help-body h4 { font-size: 13px; color: var(--text); margin: 12px 0 4px; }
+.help-body p { margin: 0 0 8px; }
+.help-body ol { margin: 0 0 8px; padding-left: 1.6em; }
+.help-body a { color: var(--orange-light); }
+.help-body b { color: #fff; }
+.help-note { color: var(--text-muted); font-size: 12px; }
+.help-hint { color: var(--text-muted); font-size: 12px; }
+.help-group { margin-bottom: 12px; }
+.help-group-name { font-weight: 700; color: var(--text-muted); font-size: 12px; margin: 10px 0 4px; }
+.help-item {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 4px;
+    background: var(--surface2);
+}
+.help-item > summary {
+    cursor: pointer;
+    padding: 6px 12px;
+    font-weight: 700;
+    user-select: none;
+}
+.help-item > summary:hover { color: var(--orange-light); }
+.help-item[open] > summary { color: var(--orange-light); }
+.help-item-body { padding: 0 12px 10px; color: var(--text); }
+
+/* v2.07d: 1・2・3 の節は畳んで置き、見出しを押すと開く */
+.help-sec { border-bottom: 1px solid var(--border); }
+.help-sec > summary {
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--orange-light);
+    padding: 14px 0 12px;
+    user-select: none;
+}
+.help-sec > summary::-webkit-details-marker { display: none; }
+.help-sec > summary::before {
+    content: '▶';
+    display: inline-block;
+    width: 1.4em;
+    font-size: 11px;
+    color: var(--orange-mid);
+}
+.help-sec[open] > summary::before { content: '▼'; }
+.help-sec > summary:hover { color: #fff; }
+.help-sec-body { padding: 0 0 14px; }

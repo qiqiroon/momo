@@ -42,4 +42,43 @@
         }
         return null;
     };
+    /**
+     * v2.07: 歌詞の候補を複数集める（歌詞選択取込 / この曲の歌詞を取込）。
+     *   get(厳密) → search(track_name+artist_name) → search(q=artist title) → search(q=title)
+     *   を順に呼び、id で重複を除く。時間付きの歌詞(syncedLyrics)があるものだけを返す。
+     *   曲の長さ(秒)が分かっていれば、長さの近い順に並べる。
+     * @returns {Promise<Array>} LRCLIB のレコードの配列
+     */
+    MOMO.api.searchCandidates = async function (title, artist, durationSec) {
+        const urls = [];
+        if (title && artist) {
+            urls.push({ get: true, url: 'https://lrclib.net/api/get?track_name=' + encodeURIComponent(title) + '&artist_name=' + encodeURIComponent(artist) });
+            urls.push({ url: 'https://lrclib.net/api/search?track_name=' + encodeURIComponent(title) + '&artist_name=' + encodeURIComponent(artist) });
+            urls.push({ url: 'https://lrclib.net/api/search?q=' + encodeURIComponent((artist + ' ' + title).trim()) });
+        }
+        if (title) urls.push({ url: 'https://lrclib.net/api/search?q=' + encodeURIComponent(title) });
+
+        const seen = new Set();
+        const out = [];
+        for (const u of urls) {
+            try {
+                const res = await fetch(u.url);
+                if (!res.ok) continue;
+                const data = await res.json();
+                const arr = u.get ? [data] : (Array.isArray(data) ? data : []);
+                for (const s of arr) {
+                    if (!s || !s.syncedLyrics) continue;
+                    const key = s.id != null ? 'id' + s.id : 'k' + s.trackName + '|' + s.artistName + '|' + s.duration;
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    out.push(s);
+                }
+            } catch (e) { /* noop */ }
+        }
+        if (typeof durationSec === 'number' && isFinite(durationSec) && durationSec > 0) {
+            const dist = s => (typeof s.duration === 'number') ? Math.abs(s.duration - durationSec) : 1e9;
+            out.sort((a, b) => dist(a) - dist(b));
+        }
+        return out;
+    };
 })();

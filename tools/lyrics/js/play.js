@@ -12,6 +12,13 @@
  *   - プレイ画面にも「無効化」(空ファイルで上書き) を用意。
  *   - 現在行の検出を timeupdate 任せから画面更新ごと(requestAnimationFrame)に変更。
  *     実測: 検知の遅れ 平均135ms/最大282ms → 平均3.6ms/最大6.9ms
+ * v2.07b (改修26121517): ボタンやチェックボックスは常に置き、使えない時は押せない表示に（refreshControls）。
+ *   曲を選んでいない時・歌詞なしの曲では、歌詞の欄に案内を出す。
+ * v2.07 (改修26121515):
+ *   - 履歴の一覧は廃止。曲の一覧（songs.js）から selectEntry で開く。
+ *   - 歌詞なしの曲（source:'none'）も開ける（音源だけ鳴らせる）。
+ *   - 時間調整は −1s / −0.1s / 時刻入力 / +0.1s / +1s。時刻を打ち込んでいる間は現在行を動かさない。
+ *   - 歌詞ファイルが無い曲（テキストのみ）の保存は、選んだフォルダに「音源と同名.lrc」で直接書く。
  */
 
 MOMO.play = (function () {
@@ -44,30 +51,10 @@ MOMO.play = (function () {
         return !!MOMO.state.oneLinePlay;
     }
 
+    // v2.07: 履歴の一覧は廃止。曲の一覧の選択表示だけ更新する。
     function renderHistoryList() {
-        const list = document.getElementById('historyList');
-        if (!list) return;
-        const d = MOMO.i18n.get();
-        const history = MOMO.state.history || [];
-        if (history.length === 0) {
-            list.innerHTML = '<div class="entry"><span id="history-empty-msg">' + escapeHtml(d.historyEmpty) + '</span></div>';
-            return;
-        }
-        list.innerHTML = '';
-        for (const entry of history) {
-            const div = document.createElement('div');
-            const selected = MOMO.state.currentEntry && MOMO.state.currentEntry.id === entry.id;
-            div.className = 'history-item' + (selected ? ' selected' : '');
-            div.innerHTML =
-                '<div class="song-info">' +
-                    '<span class="song-title">' + escapeHtml(entry.title) + '</span>' +
-                    '<span class="song-meta">' + escapeHtml(entry.artist) + ' | ' + escapeHtml(entry.source) + '</span>' +
-                '</div>';
-            div.addEventListener('click', () => selectEntry(entry));
-            list.appendChild(div);
-        }
+        if (MOMO.songs && MOMO.songs.renderList) MOMO.songs.renderList();
     }
-
     function hasUnsavedChanges() {
         if (!MOMO.state.currentEntry || !MOMO.state.editBuffer) return false;
         const orig = MOMO.state.currentEntry.doc;
@@ -95,36 +82,61 @@ MOMO.play = (function () {
         renderHistoryList();
     }
 
-    function selectEntry(entry) {
+    /**
+     * v2.07b: 開いている曲の種類に合わせて、操作を押せる／押せないにする。
+     *   曲なし・歌詞なし … 曲名入力・時間調整・保存・TAP を押せない
+     *   歌詞あり(.lrc)   … TAP だけ押せない
+     *   テキストのみ     … すべて押せる（TAP は全行に時間が付いたら tap.js が押せなくする）
+     */
+    function refreshControls() {
+        const entry = MOMO.state.currentEntry;
+        const hasLyrics = !!(entry && entry.source !== 'none');
+        const isTxt = !!(entry && entry.source === 'txt');
+        const setWithin = (id, enabled) => {
+            const box = document.getElementById(id);
+            if (!box) return;
+            box.classList.toggle('is-disabled', !enabled);
+            box.querySelectorAll('button, input').forEach(el => { el.disabled = !enabled; });
+        };
+        setWithin('info-add-row', hasLyrics);
+        setWithin('adjust-controls', hasLyrics);
+        setWithin('tap-controls', isTxt);
+        const lv = document.getElementById('lyrics-resize-handle');
+        if (lv) lv.classList.remove('hidden');
+        if (isTxt && MOMO.tap && MOMO.tap.updateTapProgress) MOMO.tap.updateTapProgress();
+        else {
+            const tp = document.getElementById('tap-progress');
+            if (tp) tp.textContent = '';
+        }
+        updateDisableBtn();
+        updateTimeInput();
+    }
+
+    /**
+     * @param {Object} entry
+     * @param {boolean} [skipConfirm] 未保存の確認を済ませてある時 true
+     * @returns {boolean} 切り替えたら true（未保存の確認で取りやめたら false）
+     */
+    function selectEntry(entry, skipConfirm) {
         // 未保存変更の確認
-        if (MOMO.state.editBuffer && hasUnsavedChanges()) {
+        if (!skipConfirm && MOMO.state.editBuffer && hasUnsavedChanges()) {
             const d = MOMO.i18n.get();
-            if (!window.confirm(d.discardChanges)) return;
+            if (!window.confirm(d.discardChanges)) return false;
         }
         MOMO.state.currentEntry = entry;
         MOMO.state.editBuffer = deepCopyDoc(entry.doc);
         // 各行の originalTimeMs を記録（以後の TAP/±で変わらない原本値）
         MOMO.state.editBuffer.lines.forEach(l => { l.originalTimeMs = l.timeMs; });
 
-        document.getElementById('audio-controls').classList.remove('hidden');
-        document.getElementById('lyrics-view').classList.remove('hidden');
-        const rh = document.getElementById('lyrics-resize-handle');
-        if (rh) rh.classList.remove('hidden');
-        document.getElementById('adjust-controls').classList.remove('hidden');
-        // タップUIは tap.js 側で制御（txt由来の場合のみ表示）
-        if (entry.source !== 'txt') {
-            document.getElementById('tap-controls').classList.add('hidden');
-        }
-        // 曲名/アーティスト入力行は常に表示（ロードされているエントリがあるとき）
-        const infoRow = document.getElementById('info-add-row');
-        if (infoRow) infoRow.classList.remove('hidden');
+        // v2.07b: 歌詞まわりの操作は隠さず、使えない時は押せない表示にする（位置を動かさない）
+        refreshControls();
 
         lastCurrentIdx = -1;
         const status = document.getElementById('save-status');
         if (status) status.textContent = '';
 
-        // 履歴ごとに紐付けられた音源があれば自動ロード
-        if (entry.audioFile) {
+        // 履歴ごとに紐付けられた音源があれば自動ロード（同じ曲を開き直す時は読み直さない）
+        if (entry.audioFile && entry.audioFile !== loadedAudioFile) {
             loadAudioFile(entry.audioFile, entry.audioHandle || null);
         }
 
@@ -139,6 +151,8 @@ MOMO.play = (function () {
         renderHistoryList();
         updateDiffBanner();
         updateDisableBtn();
+        updateTimeInput();
+        return true;
     }
 
     /**
@@ -150,8 +164,17 @@ MOMO.play = (function () {
         const view = document.getElementById('lyrics-view');
         if (!view) return;
         view.innerHTML = '';
-        if (!MOMO.state.editBuffer) return;
         const d = MOMO.i18n.get();
+        // v2.07b: 曲を選んでいない時・歌詞なしの曲は、歌詞の欄に案内を出す
+        const entryNow = MOMO.state.currentEntry;
+        if (!MOMO.state.editBuffer || !entryNow || entryNow.source === 'none') {
+            const ph = document.createElement('div');
+            ph.className = 'lyrics-placeholder';
+            ph.textContent = (entryNow && entryNow.source === 'none') ? (d.noLyricsMsg || '') : (d.noSongSelected || '');
+            view.appendChild(ph);
+            updateTimeInput();
+            return;
+        }
 
         MOMO.state.editBuffer.lines.forEach((line, idx) => {
             const div = document.createElement('div');
@@ -216,6 +239,7 @@ MOMO.play = (function () {
             const nodes = view.querySelectorAll('.lyrics-line');
             if (nodes[keep]) nodes[keep].classList.add('current');
         }
+        updateTimeInput();
     }
 
     /**
@@ -261,6 +285,7 @@ MOMO.play = (function () {
         nodes.forEach((el, i) => el.classList.toggle('current', i === idx));
         lastCurrentIdx = idx;
         scrollCurrentLineIntoView();
+        updateTimeInput();
     }
 
     /**
@@ -348,6 +373,9 @@ MOMO.play = (function () {
             return;
         }
 
+        // v2.07: 時刻を打ち込んでいる間は、現在行を次の行へ動かさない
+        if (timeEditing) return;
+
         // 1行づつ再生の間だけ、選択行に固定する
         // （途中で連続再生に切り替えられたら、その場から再生位置に追従し直す）
         if (focusedIdx >= 0 && isOneLinePlay()) {
@@ -362,6 +390,7 @@ MOMO.play = (function () {
         const nodes = document.querySelectorAll('.lyrics-line');
         nodes.forEach((el, i) => el.classList.toggle('current', i === idx));
         scrollCurrentLineIntoView();
+        updateTimeInput();
     }
 
     /**
@@ -388,12 +417,17 @@ MOMO.play = (function () {
      *   「この行以後全部反映」ON → その行から後ろの割当済み行すべてを同じ量だけ動かす。
      *   ± のあとは、その行の先頭から鳴らす（1行づつ再生の ON/OFF に従う）。
      */
-    function adjustCurrentLine(deltaMs) {
+    function targetLineIdx() {
+        return (isOneLinePlay() && focusedIdx >= 0) ? focusedIdx : lastCurrentIdx;
+    }
+
+    function adjustCurrentLine(deltaMs, idxOverride) {
         if (!MOMO.state.editBuffer) return;
         const lines = MOMO.state.editBuffer.lines;
         // ± の対象は「いま current になっている行」。
         // 1行づつ再生の間は選択行に固定されているので focusedIdx、それ以外は再生位置の行。
-        let idx = (isOneLinePlay() && focusedIdx >= 0) ? focusedIdx : lastCurrentIdx;
+        // v2.07: 時刻の打ち込みでは、打ち込み始めた時の行（idxOverride）を使う。
+        let idx = (typeof idxOverride === 'number') ? idxOverride : targetLineIdx();
         if (idx < 0 || idx >= lines.length) return;
         const line = lines[idx];
         if (!line || !line.assigned || line.isInfoHeader) return;
@@ -417,7 +451,7 @@ MOMO.play = (function () {
         }
         candidate = Math.max(prevBound, candidate);
         if (candidate < 0) candidate = 0;
-        if (candidate === line.timeMs) return; // 境界で動けない
+        if (candidate === line.timeMs) { updateTimeInput(); return; } // 境界で動けない
 
         const effectiveDelta = candidate - line.timeMs;
 
@@ -450,6 +484,99 @@ MOMO.play = (function () {
         updateDiffBanner();
     }
 
+    // ───────── v2.07: 現在行の時刻の打ち込み ─────────
+    let timeEditing = false;   // 打ち込み中は現在行を動かさない
+    let timeEditIdx = -1;      // 打ち込み始めた時の行
+    let timeEditSaved = '';    // Esc で戻す値
+
+    /** 「mm:ss.xx」「m:ss」「秒（12.3）」を ms に。読めなければ null */
+    function parseTimeInput(str) {
+        let t = String(str || '').trim()
+            .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+            .replace(/[：]/g, ':').replace(/[．。]/g, '.');
+        if (!t) return null;
+        let m = t.match(/^(\d+):(\d{1,2})(?:\.(\d{1,3}))?$/);
+        if (m) {
+            const ss = parseInt(m[2], 10);
+            if (ss >= 60) return null;
+            const frac = m[3] ? Math.round(parseInt(m[3], 10) * Math.pow(10, 3 - m[3].length)) : 0;
+            return parseInt(m[1], 10) * 60000 + ss * 1000 + frac;
+        }
+        m = t.match(/^\d+(?:\.\d+)?$/);
+        if (m) return Math.round(parseFloat(t) * 1000);
+        return null;
+    }
+
+    let timeLastShown = '';    // 最後に表示した値（打ち込み前の値）
+
+    function updateTimeInput() {
+        const input = document.getElementById('line-time-input');
+        if (!input || timeEditing) return;
+        const lines = MOMO.state.editBuffer && MOMO.state.editBuffer.lines;
+        const idx = targetLineIdx();
+        const line = lines && lines[idx];
+        if (line && line.assigned && !line.isInfoHeader) {
+            input.value = MOMO.lrc.formatTime(line.timeMs);
+            input.disabled = false;
+        } else {
+            input.value = '';
+            input.disabled = !(lines && lines.length);
+        }
+        timeLastShown = input.value;
+    }
+
+    /**
+     * 打ち込みの始まりは「入力欄に入った時」か「最初の1文字を打った時」の早い方。
+     * 確定は Enter か、欄から出た時。Esc は元に戻す。
+     */
+    function initTimeInput() {
+        const input = document.getElementById('line-time-input');
+        if (!input) return;
+        const begin = () => {
+            if (timeEditing) return;
+            timeEditing = true;
+            timeEditIdx = targetLineIdx();
+            timeEditSaved = timeLastShown;
+        };
+        const commit = () => {
+            if (!timeEditing) return;
+            const idx = timeEditIdx;
+            const changed = input.value !== timeEditSaved;
+            timeEditing = false;
+            timeEditIdx = -1;
+            if (changed) applyTypedTime(idx, input.value);
+            updateTimeInput();
+        };
+        input.addEventListener('focus', () => {
+            begin();
+            try { input.select(); } catch (e) {}
+        });
+        input.addEventListener('input', begin);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); commit(); input.blur(); }
+            else if (e.key === 'Escape') {
+                e.preventDefault();
+                if (timeEditing) input.value = timeEditSaved;
+                commit();
+                input.blur();
+            }
+        });
+        input.addEventListener('blur', commit);
+    }
+
+    function applyTypedTime(idx, text) {
+        const lines = MOMO.state.editBuffer && MOMO.state.editBuffer.lines;
+        const line = lines && lines[idx];
+        if (!line || !line.assigned || line.isInfoHeader) return;
+        const ms = parseTimeInput(text);
+        if (ms === null) {
+            const status = document.getElementById('save-status');
+            if (status) status.textContent = MOMO.i18n.get().timeInputInvalid || '';
+            return;
+        }
+        adjustCurrentLine(ms - line.timeMs, idx);
+    }
+
     async function chooseAudioFile() {
         try {
             const [handle] = await window.showOpenFilePicker({
@@ -462,8 +589,13 @@ MOMO.play = (function () {
         }
     }
 
+    let loadedAudioFile = null;
     function loadAudioFile(file, handle) {
         if (!file) return;
+        loadedAudioFile = file;
+        if (MOMO.state.audioEl && MOMO.state.audioEl.src && MOMO.state.audioEl.src.indexOf('blob:') === 0) {
+            try { URL.revokeObjectURL(MOMO.state.audioEl.src); } catch (e) {}
+        }
         const url = URL.createObjectURL(file);
         MOMO.state.audioEl.src = url;
         MOMO.state.audioFileName = file.name;
@@ -602,13 +734,14 @@ MOMO.play = (function () {
         if (!banner) return;
         const d = MOMO.i18n.get();
 
-        if (!MOMO.state.currentEntry || !MOMO.state.editBuffer) {
-            banner.classList.add('hidden');
+        // v2.07b: 枠は常に出す（曲なし・歌詞なしでは空の枠）。高さが変わらないので下の操作が動かない。
+        banner.classList.remove('hidden');
+        if (!MOMO.state.currentEntry || !MOMO.state.editBuffer || MOMO.state.currentEntry.source === 'none') {
             banner.textContent = '';
+            banner.classList.add('clean');
             if (saveBtn) saveBtn.classList.remove('dirty');
             return;
         }
-        banner.classList.remove('hidden');
 
         const orig = MOMO.state.currentEntry.doc;
         const buf = MOMO.state.editBuffer;
@@ -665,6 +798,11 @@ MOMO.play = (function () {
         let ok = false;
         try {
             let handle = entry.fileHandle;
+            // v2.07: 歌詞ファイルの無い曲は、選んだフォルダに「音源と同名.lrc」で書く
+            if (!handle && entry.dirHandle && entry.baseName) {
+                handle = await entry.dirHandle.getFileHandle(entry.baseName + '.lrc', { create: true });
+                entry.fileHandle = handle;
+            }
             if (handle) {
                 if (handle.queryPermission) {
                     let perm = await handle.queryPermission({ mode: 'readwrite' });
@@ -727,6 +865,7 @@ MOMO.play = (function () {
         updateDiffBanner();
         updateCurrentLine();
         updateDisableBtn();
+        if (MOMO.songs && MOMO.songs.onLyricsSaved) MOMO.songs.onLyricsSaved(entry);
     }
 
     /**
@@ -740,7 +879,7 @@ MOMO.play = (function () {
         const d = MOMO.i18n.get();
         const entry = MOMO.state.currentEntry;
         btn.textContent = d.disableBtn;
-        btn.disabled = !(entry && entry.fileHandle);
+        btn.disabled = !(entry && entry.fileHandle && entry.source !== 'none');
         btn.title = btn.disabled ? (d.disableUnavailable || '') : '';
     }
 
@@ -766,6 +905,7 @@ MOMO.play = (function () {
             const btn = document.getElementById('disableLyricsBtn');
             if (btn) { btn.disabled = true; btn.textContent = d.disabled; }
             if (status) status.textContent = d.disabled;
+            if (MOMO.songs && MOMO.songs.onLyricsDisabled) MOMO.songs.onLyricsDisabled(entry);
         } catch (e) {
             if (status) status.textContent = d.saveFailed + ': ' + e.message;
         }
@@ -832,22 +972,52 @@ MOMO.play = (function () {
             audio.addEventListener('ended', stopTicker);
         }
         initResizeHandle();
+        initTimeInput();
         const bind = (id, ev, fn) => {
             const el = document.getElementById(id);
             if (el) el.addEventListener(ev, fn);
         };
         bind('chooseAudioBtn', 'click', chooseAudioFile);
+        bind('offsetMinus1Btn', 'click', () => adjustCurrentLine(-1000));
         bind('offsetMinusBtn', 'click', () => adjustCurrentLine(-100));
         bind('offsetPlusBtn', 'click', () => adjustCurrentLine(100));
+        bind('offsetPlus1Btn', 'click', () => adjustCurrentLine(1000));
         bind('saveLyricsBtn', 'click', saveLyrics);
         bind('disableLyricsBtn', 'click', disableLyrics);
         bind('addInfoBtn', 'click', onAddInfoHeader);
 
-        renderHistoryList();
-        updateDisableBtn();
+        renderLyricsView();
+        updateDiffBanner();
+        refreshControls();
+    }
+
+    /** v2.07: フォルダを選び直した時などに、開いている曲を閉じる */
+    function clearEntry() {
+        MOMO.state.currentEntry = null;
+        MOMO.state.editBuffer = null;
+        lastCurrentIdx = -1;
+        focusedIdx = -1;
+        clearOneLinePreview();
+        if (MOMO.state.audioEl) {
+            try { MOMO.state.audioEl.pause(); } catch (e) {}
+            if (MOMO.state.audioEl.src && MOMO.state.audioEl.src.indexOf('blob:') === 0) {
+                try { URL.revokeObjectURL(MOMO.state.audioEl.src); } catch (e) {}
+            }
+            MOMO.state.audioEl.removeAttribute('src');
+            try { MOMO.state.audioEl.load(); } catch (e) {}
+        }
+        loadedAudioFile = null;
+        const nameEl = document.getElementById('audio-file-name');
+        if (nameEl) nameEl.textContent = '';
+        renderLyricsView();
+        updateDiffBanner();
+        refreshControls();
     }
 
     return {
+        hasUnsavedChanges: hasUnsavedChanges,
+        refreshControls: refreshControls,
+        clearEntry: clearEntry,
         init: init,
         addToHistory: addToHistory,
         selectEntry: selectEntry,

@@ -1,24 +1,17 @@
 /* MOMO Lyrics — app.js
- * 責務: 起動・タブ切替・グローバル状態初期化・言語切替イベント。
+ * 責務: 起動・グローバル状態初期化・言語切替イベント。（v2.07 でタブ切替は廃止）
  * 対応要件: 全要件の起点（特に要件2/要件5のトグル永続化と同期）。
  */
 
 MOMO.app = (function () {
     'use strict';
 
-    function switchTab(type) {
-        const tabs = ['folder', 'search', 'play'];
-        tabs.forEach(t => {
-            const tabBtn = document.getElementById('tab-' + t);
-            const section = document.getElementById(t + '-section');
-            if (tabBtn) tabBtn.classList.toggle('active', t === type);
-            if (section) section.classList.toggle('hidden', t !== type);
-        });
-    }
+    // v2.07: タブ（フォルダ一括処理 / 個別検索保存 / プレイ）は廃止。1画面に集約。
 
     function initState() {
         // state 初期値（i18n.js で curLang/catBase は初期化済み）
-        MOMO.state.addInfoHeader = false;
+        // v2.07b (改修26121517): 曲名・アーティストを0秒に追加は既定 ON
+        MOMO.state.addInfoHeader = true;
         MOMO.state.history = [];
         MOMO.state.currentEntry = null;
         MOMO.state.editBuffer = null;
@@ -32,7 +25,9 @@ MOMO.app = (function () {
 
         // トグルの永続化設定を復元
         try {
-            MOMO.state.addInfoHeader = localStorage.getItem('momoAddInfoHeader') === 'true';
+            // 既定が ON に変わったので、前の版で覚えた OFF は引き継がない（覚え場所の名前を変えた）
+            const ai = localStorage.getItem('momoAddInfoHeader2');
+            if (ai !== null) MOMO.state.addInfoHeader = (ai === 'true');
             const one = localStorage.getItem('momoOneLinePlay');
             if (one !== null) MOMO.state.oneLinePlay = (one === 'true');
         } catch (e) { /* noop */ }
@@ -55,7 +50,7 @@ MOMO.app = (function () {
             MOMO.state.addInfoHeader = v;
             if (cbFolder && cbFolder !== e.target) cbFolder.checked = v;
             if (cbSearch && cbSearch !== e.target) cbSearch.checked = v;
-            try { localStorage.setItem('momoAddInfoHeader', String(v)); } catch (er) {}
+            try { localStorage.setItem('momoAddInfoHeader2', String(v)); } catch (er) {}
         };
         if (cbFolder) cbFolder.addEventListener('change', syncAddInfo);
         if (cbSearch) cbSearch.addEventListener('change', syncAddInfo);
@@ -100,14 +95,13 @@ MOMO.app = (function () {
         MOMO.i18n.apply();
 
         // 各モジュール初期化
-        if (MOMO.folder && MOMO.folder.init) MOMO.folder.init();
-        if (MOMO.search && MOMO.search.init) MOMO.search.init();
         if (MOMO.play && MOMO.play.init) MOMO.play.init();
         if (MOMO.tap && MOMO.tap.init) MOMO.tap.init();
-        if (MOMO.library && MOMO.library.init) MOMO.library.init();
+        if (MOMO.songs && MOMO.songs.init) MOMO.songs.init();
+        if (MOMO.help && MOMO.help.init) MOMO.help.init();
     }
 
     document.addEventListener('DOMContentLoaded', init);
 
-    return { init: init, switchTab: switchTab };
+    return { init: init };
 })();

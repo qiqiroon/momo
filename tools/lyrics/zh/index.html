@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <!-- Terms of Use: https://qiqiroon.github.io/momo/terms.html -->
-<!-- MOMO Lyrics 内部バージョン: v2.04
+<!-- MOMO Lyrics 内部バージョン: v2.07
+       v2.07 - 改修26121515: 3つの画面を1画面に集約。一番上でフォルダを選び、全曲を一覧（既存/新規/テキストのみ/歌詞なし）。
+               フォルダ一括取込（自動/選択・上書き確認）、この曲の歌詞を取込（候補を選ぶ窓）、
+               時間調整を −1/−0.1/時刻入力/+0.1/+1 に。ライブラリ（フォルダの登録）は廃止（2026-12-15）
+               改修26121517: 一覧の下を「フォルダ歌詞一括取込」「一曲ごとに取込・歌詞調整」の2タブに。
+               曲を選ぶと一曲ごとに切替。ボタン類は常に置いて位置を固定。0秒追加は既定 ON（2026-12-15）
+               改修26121519/20: HELP（白・節を畳む・猫語・ウォークマン）。「取込」を「準備」に言い替え、HELP から歌詞の出どころの説明を削除（2026-12-15）
+               改修26121518: 一括取込の最中に勝手に一曲ごとのタブへ移る不具合を直した。右上に HELP（使い方の窓）（2026-12-15）
        v2.04 - 名乗りを MOMO Works に統一・ページの頭（説明文・正規の URL・SNS の札・アイコン）をそろえた・畳んだ説明欄（MOMO Lyrics について）を付けた（2026-11-08）
        v2.03 - 猫語のときもサブタイトルは鳴き声にせず、元が中国語なら中国語・日本語/英語なら英語で出す
      変更履歴:
@@ -118,6 +125,8 @@
 <body>
 
 <div id="lang-switcher">
+    <!-- v2.07c (改修26121518): 言語ボタンの左に HELP。言語ボタンと同じく、スクロールしても常に出す -->
+    <button id="helpBtn" class="help-btn" type="button">HELP</button>
     <select id="lang-select" class="lang-select">
         <option value="auto">Auto</option>
         <option value="ja">日本語</option>
@@ -169,115 +178,116 @@
             <h1>
                 <span class="momo">MOMO</span>
                 <span class="lyrics">Lyrics</span>
-                <span class="version-tag" id="version-tag">v2.06</span>
+                <span class="version-tag" id="version-tag">v2.07</span>
             </h1>
             <div class="subtitle" id="header-sub">Lyric Meta-Data Manager</div>
         </div>
     </header>
 
-    <div class="tab-container">
-        <button class="tab-btn active" id="tab-folder" onclick="MOMO.app.switchTab('folder')">フォルダ一括処理</button>
-        <button class="tab-btn" id="tab-search" onclick="MOMO.app.switchTab('search')">個別検索保存</button>
-        <button class="tab-btn" id="tab-play" onclick="MOMO.app.switchTab('play')">プレイ</button>
-    </div>
-
-    <div id="folder-section" class="tool-card">
-        <div class="section-label"><span id="folder-label">Folder Batch Processing</span></div>
-        <p id="folder-desc" style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">選択したフォルダ内の音楽ファイル(MP3/M4A/FLAC)を解析し、歌詞を自動保存します。</p>
-        <div class="search-box">
-            <button id="startBtn" class="momo-btn">フォルダを選択して開始</button>
-            <span id="status-msg" style="align-self: center; font-weight: bold; color: var(--orange-mid); font-size: 14px;"></span>
+    <div id="main-section" class="tool-card">
+        <!-- v2.07: ライブラリ・3つのタブを廃止。一番上でフォルダを選び、そのフォルダに対して
+             一括取込・個別取込・プレイが働く。 -->
+        <div class="folder-bar">
+            <button id="pickFolderBtn" class="momo-btn">フォルダを選択</button>
+            <span id="folder-name" class="folder-name"></span>
         </div>
-        <label class="toggle-row">
-            <input type="checkbox" id="toggle-add-info-folder">
-            <span id="label-add-info-folder">曲名・アーティスト情報を0秒に追加</span>
-        </label>
-        <div id="log"><div class="entry"><span id="log-init-msg">待機中... フォルダを選択してください。</span></div></div>
-        <div id="folderResults" class="folder-results hidden"></div>
-    </div>
+        <p id="folder-hint" class="open-hint">音楽ファイル（MP3/M4A/FLAC など）が入っているフォルダを選ぶと、全曲が一覧に出ます。</p>
 
-    <div id="search-section" class="tool-card hidden">
-        <div class="section-label"><span id="search-label">Manual Lyrics Search</span></div>
-        <div class="search-box">
-            <input type="text" id="query" placeholder="曲名 アーティスト名" autocomplete="off">
-            <button id="searchBtn" class="momo-btn">検索</button>
-        </div>
-        <label class="toggle-row">
-            <input type="checkbox" id="toggle-add-info-search">
-            <span id="label-add-info-search">曲名・アーティスト情報を0秒に追加</span>
-        </label>
-        <div id="resultsList"><div class="entry"><span id="search-init-msg">キーワードを入力して検索してください。</span></div></div>
-    </div>
+        <div id="song-list" class="song-list hidden"></div>
 
-    <div id="play-section" class="tool-card hidden">
-        <div class="section-label"><span id="play-label">Play Mode</span></div>
+        <!-- v2.07b (改修26121517): 一覧の下を2つのタブにする。曲を一覧から選ぶと「一曲ごと」に切り替わる。
+             ボタンやチェックボックスは隠さずに常に置き、使えない時は押せない表示にする（位置が動かないため）。 -->
+        <div id="work-area" class="work-area hidden">
+            <div class="work-tabs" role="tablist">
+                <button id="tab-batch" class="work-tab active" role="tab">フォルダ歌詞一括準備</button>
+                <button id="tab-song" class="work-tab" role="tab">一曲ごとに準備・歌詞調整</button>
+            </div>
 
-        <div class="play-source-area">
-            <div class="library-controls">
-                <div id="library-register-row" class="library-register hidden">
-                    <button id="registerLibraryBtn" class="momo-btn">音楽フォルダを登録</button>
+            <div id="batch-panel" class="work-pane">
+                <div class="batch-buttons">
+                    <button id="autoImportBtn" class="momo-btn">歌詞自動準備</button>
+                    <button id="selectImportBtn" class="momo-btn">歌詞選択準備</button>
+                    <button id="cancelBatchBtn" class="momo-btn-small" disabled>中止</button>
+                    <span id="status-msg" class="batch-status"></span>
                 </div>
-                <div id="library-loaded-row" class="library-loaded hidden">
-                    <button id="openLibraryBtn" class="momo-btn">ライブラリを開く</button>
-                    <button id="changeLibraryBtn" class="momo-btn-small">変更</button>
-                    <span id="library-name" class="library-name"></span>
+                <label class="toggle-row">
+                    <input type="checkbox" id="toggle-overwrite">
+                    <span id="label-overwrite">既存の歌詞ファイルを上書きする</span>
+                </label>
+                <label class="toggle-row">
+                    <input type="checkbox" id="toggle-add-info-folder">
+                    <span id="label-add-info-folder">曲名・アーティスト情報を0秒に追加</span>
+                </label>
+                <div id="log" class="batch-log"><div class="entry"><span id="log-init-msg">待機中...</span></div></div>
+            </div>
+
+            <div id="song-panel" class="work-pane hidden">
+                <div class="song-actions">
+                    <button id="importOneBtn" class="momo-btn" disabled>この曲の歌詞を準備</button>
+                    <label class="toggle-inline">
+                        <input type="checkbox" id="toggle-add-info-search">
+                        <span id="label-add-info-search">曲名・アーティスト情報を0秒に追加</span>
+                    </label>
+                    <span id="import-status" class="save-status"></span>
+                </div>
+                <div class="song-head">
+                    <span class="song-title" id="song-head-title"></span>
+                    <span class="song-meta" id="song-head-meta"></span>
+                </div>
+
+                <div class="audio-controls" id="audio-controls">
+                    <span id="audio-file-name" class="audio-file-name"></span>
+                    <audio id="audio-player" controls preload="metadata"></audio>
+                </div>
+
+                <div class="info-add-row" id="info-add-row">
+                    <input type="text" id="info-title-input" placeholder="曲名" autocomplete="off">
+                    <input type="text" id="info-artist-input" placeholder="アーティスト" autocomplete="off">
+                    <button id="addInfoBtn" class="momo-btn">追加</button>
+                </div>
+
+                <div id="lyrics-view" class="lyrics-view"></div>
+                <div id="lyrics-resize-handle" class="lyrics-resize-handle" aria-label="resize"></div>
+
+                <!-- v2.02: 未保存の変更表示は歌詞の下・操作のすぐ上へ。常に同じ高さで出す。 -->
+                <div id="diff-banner" class="diff-banner clean"></div>
+
+                <div class="adjust-controls" id="adjust-controls">
+                    <div class="adjust-row">
+                        <label id="label-current-line">現在行:</label>
+                        <!-- v2.07: −1 / −0.1 / 時刻（打ち込める） / +0.1 / +1 -->
+                        <button id="offsetMinus1Btn" class="momo-btn-small">−1s</button>
+                        <button id="offsetMinusBtn" class="momo-btn-small">−0.1s</button>
+                        <input type="text" id="line-time-input" class="line-time-input" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="--:--.--">
+                        <button id="offsetPlusBtn" class="momo-btn-small">+0.1s</button>
+                        <button id="offsetPlus1Btn" class="momo-btn-small">+1s</button>
+                        <label class="toggle-inline">
+                            <input type="checkbox" id="toggle-apply-following">
+                            <span id="label-apply-following">この行以後全部反映</span>
+                        </label>
+                    </div>
+                    <div class="adjust-row">
+                        <label class="toggle-inline">
+                            <input type="checkbox" id="toggle-one-line-play">
+                            <span id="label-one-line-play">1行づつ再生</span>
+                        </label>
+                    </div>
+                    <div class="adjust-row">
+                        <button id="saveLyricsBtn" class="momo-btn save-btn">保存</button>
+                        <button id="disableLyricsBtn" class="momo-btn-small">無効化</button>
+                        <span id="save-status" class="save-status"></span>
+                    </div>
+                </div>
+
+                <div class="tap-controls" id="tap-controls">
+                    <button id="tapBtn" class="momo-btn momo-btn-tap">TAP</button>
+                    <button id="undoTapBtn" class="momo-btn">Undo</button>
+                    <span id="tap-progress"></span>
                 </div>
             </div>
-            <p id="open-hint" class="open-hint">※音楽ライブラリのルートフォルダを登録すると、フォルダツリーから歌詞(.lrc/.txt)を選んで開けます。同名の音源は自動的に読み込まれます。</p>
-            <div id="library-tree" class="library-tree hidden"></div>
-            <div id="historyList" class="history-list">
-                <div class="entry"><span id="history-empty-msg">ダウンロード済み歌詞はここに表示されます</span></div>
-            </div>
-        </div>
-
-        <div class="audio-controls hidden" id="audio-controls">
-            <button id="chooseAudioBtn" class="momo-btn">音源ファイルを選択</button>
-            <span id="audio-file-name" class="audio-file-name"></span>
-            <audio id="audio-player" controls preload="metadata"></audio>
-        </div>
-
-        <div class="info-add-row hidden" id="info-add-row">
-            <input type="text" id="info-title-input" placeholder="曲名" autocomplete="off">
-            <input type="text" id="info-artist-input" placeholder="アーティスト" autocomplete="off">
-            <button id="addInfoBtn" class="momo-btn">追加</button>
-        </div>
-
-        <div id="lyrics-view" class="lyrics-view hidden"></div>
-        <div id="lyrics-resize-handle" class="lyrics-resize-handle hidden" aria-label="resize"></div>
-
-        <!-- v2.02: 未保存の変更表示は歌詞の下・操作のすぐ上へ。
-             出ても消えても高さが変わらないので、下のボタンの位置がずれない。 -->
-        <div id="diff-banner" class="diff-banner hidden"></div>
-
-        <div class="adjust-controls hidden" id="adjust-controls">
-            <div class="adjust-row">
-                <label id="label-current-line">現在行:</label>
-                <button id="offsetMinusBtn" class="momo-btn-small">−0.1s</button>
-                <button id="offsetPlusBtn" class="momo-btn-small">+0.1s</button>
-                <label class="toggle-inline">
-                    <input type="checkbox" id="toggle-apply-following">
-                    <span id="label-apply-following">この行以後全部反映</span>
-                </label>
-            </div>
-            <div class="adjust-row">
-                <label class="toggle-inline">
-                    <input type="checkbox" id="toggle-one-line-play">
-                    <span id="label-one-line-play">1行づつ再生</span>
-                </label>
-            </div>
-            <div class="adjust-row">
-                <button id="saveLyricsBtn" class="momo-btn save-btn">保存</button>
-                <button id="disableLyricsBtn" class="momo-btn-small">無効化</button>
-                <span id="save-status" class="save-status"></span>
-            </div>
-        </div>
-
-        <div class="tap-controls hidden" id="tap-controls">
-            <button id="tapBtn" class="momo-btn momo-btn-tap">TAP</button>
-            <button id="undoTapBtn" class="momo-btn">Undo</button>
-            <span id="tap-progress"></span>
         </div>
     </div>
+
 
     <footer style="text-align:center; color: var(--text-muted); font-size: 12px; padding: 24px 0;">
         © MOMO Works
@@ -285,18 +295,41 @@
 </div>
 
 <footer class="site-footer momo-about" id="momo-about" data-lang="zh"><details><summary>关于 MOMO Lyrics</summary><div class="momo-about-body"><p>MOMO Lyrics 是一款只用浏览器就能批量管理歌曲歌词的工具。</p><p>可从文件夹内音频文件（MP3、M4A、FLAC）的标签等收集并保存歌词。支持同步歌词（.lrc）的制作与编辑，以及随音乐点击每一行来设置时间的 TAP 输入。</p><p>数据保存在你自己的设备中。无需注册账号，也无需安装。</p><div class="momo-about-links"><a href="/momo/">MOMO Works 首页</a><a href="/momo/games/">游戏列表</a><a href="/momo/tools/">工具列表</a><span class="momo-about-copy">© MOMO Works</span></div></div></details></footer>
-<script type="application/json" id="momo-rating-data">{"app":"tools/lyrics","avg":0,"count":0}</script>
-<script type="application/ld+json" id="momo-rating-ld">{"@context":"https://schema.org","@type":"WebApplication","name":"MOMO Lyrics","url":"https://qiqiroon.github.io/momo/tools/lyrics/zh/","description":"集中管理乐曲歌词元数据的浏览器工具。可创建和编辑同步歌词（.lrc），支持 TAP 输入。无需注册，无需安装。","image":"https://qiqiroon.github.io/momo/tools/lyrics/apple-touch-icon.png","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"publisher":{"@type":"Organization","name":"MOMO Works","url":"https://qiqiroon.github.io/momo/"}}</script>
+<!-- v2.07c: 窓は page-wrap（重なり順の囲み）の外に置く。中だと下の説明欄より奥に描かれるため -->
+<!-- v2.07c: 使い方の窓（文は js/help.js） -->
+<div id="help-modal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-box">
+        <div class="help-head">
+            <div class="help-title" id="help-title">MOMO Lyrics の使い方</div>
+            <button id="helpCloseBtn" class="help-close" type="button" aria-label="閉じる">×</button>
+        </div>
+        <div class="help-body" id="help-body"></div>
+    </div>
+</div>
+
+<!-- v2.07: 歌詞の候補を選ぶ窓（歌詞選択取込 / この曲の歌詞を取込） -->
+<div id="cand-modal" class="cand-modal hidden" role="dialog" aria-modal="true">
+    <div class="cand-box">
+        <div class="cand-title" id="cand-title">歌詞の候補を選んでください</div>
+        <div class="cand-source" id="cand-source"></div>
+        <div class="cand-list" id="cand-list"></div>
+        <div class="cand-actions">
+            <button id="candNoneBtn" class="momo-btn-small">候補なし（歌詞を追加しない）</button>
+            <button id="candStopBtn" class="momo-btn-small hidden">一括準備を中止</button>
+        </div>
+    </div>
+</div>
+<script type="application/json" id="momo-rating-data">{"app":"tools/lyrics","avg":4.0,"count":1}</script>
+<script type="application/ld+json" id="momo-rating-ld">{"@context":"https://schema.org","@type":"WebApplication","name":"MOMO Lyrics","url":"https://qiqiroon.github.io/momo/tools/lyrics/zh/","description":"集中管理乐曲歌词元数据的浏览器工具。可创建和编辑同步歌词（.lrc），支持 TAP 输入。无需注册，无需安装。","image":"https://qiqiroon.github.io/momo/tools/lyrics/apple-touch-icon.png","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"publisher":{"@type":"Organization","name":"MOMO Works","url":"https://qiqiroon.github.io/momo/"},"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.0","ratingCount":"1","bestRating":"5","worstRating":"1"}}</script>
 <script type="application/json" id="momo-about-data">{"ja": {"title": "MOMO Lyrics について", "body": ["MOMO Lyrics は、曲の歌詞をブラウザだけでまとめて管理できる道具です。", "フォルダの中の音楽ファイル（MP3・M4A・FLAC）のタグなどから歌詞を集めて保存できます。時間の付いた歌詞（.lrc）の作成と編集、曲に合わせて行をタップしてタイミングを付ける TAP 入力にも対応しています。", "データはお使いの端末の中に残ります。アカウント登録もインストールも要りません。"]}, "en": {"title": "About MOMO Lyrics", "body": ["MOMO Lyrics lets you manage song lyrics in bulk, right in your browser.", "Collect and save lyrics from the tags of the audio files (MP3, M4A, FLAC) in a folder. Create and edit synced lyrics (.lrc), and use TAP input — tap each line in time with the music to set its timing.", "Your data stays on your own device. No account, no installation."]}, "zh": {"title": "关于 MOMO Lyrics", "body": ["MOMO Lyrics 是一款只用浏览器就能批量管理歌曲歌词的工具。", "可从文件夹内音频文件（MP3、M4A、FLAC）的标签等收集并保存歌词。支持同步歌词（.lrc）的制作与编辑，以及随音乐点击每一行来设置时间的 TAP 输入。", "数据保存在你自己的设备中。无需注册账号，也无需安装。"]}}</script>
 
 <script src="/momo/tools/lyrics/js/i18n.js"></script>
 <script src="/momo/tools/lyrics/js/lrc.js"></script>
 <script src="/momo/tools/lyrics/js/api.js"></script>
-<script src="/momo/tools/lyrics/js/folder.js"></script>
-<script src="/momo/tools/lyrics/js/search.js"></script>
 <script src="/momo/tools/lyrics/js/play.js"></script>
 <script src="/momo/tools/lyrics/js/tap.js"></script>
-<script src="/momo/tools/lyrics/js/library.js"></script>
+<script src="/momo/tools/lyrics/js/songs.js"></script>
+<script src="/momo/tools/lyrics/js/help.js"></script>
 <script src="/momo/tools/lyrics/js/app.js"></script>
 </body>
 </html>

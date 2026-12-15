@@ -80,8 +80,6 @@ MOMO.tap = (function () {
             MOMO.play.addToHistory(entry);
             MOMO.play.selectEntry(entry); // v1.14: selectEntry内で audioFile を自動ロード
 
-            // タップUIを表示
-            document.getElementById('tap-controls').classList.remove('hidden');
             MOMO.state.undoStack = [];
             updateTapProgress();
         } catch (e) {
@@ -102,9 +100,9 @@ MOMO.tap = (function () {
             const fmt = d.tapProgress || '{cur} / {total}';
             el.textContent = fmt.replace('{cur}', assigned).replace('{total}', total);
         }
-        if (total > 0 && assigned === total) {
-            document.getElementById('tap-controls').classList.add('hidden');
-        }
+        // v2.07b: 全行に時間が付いたら TAP を押せなくする（欄は隠さない＝位置を動かさない）
+        const tapBtn = document.getElementById('tapBtn');
+        if (tapBtn) tapBtn.disabled = !(MOMO.state.currentEntry && MOMO.state.currentEntry.source === 'txt' && total > 0 && assigned < total);
     }
 
     function onTap() {
@@ -194,8 +192,8 @@ MOMO.tap = (function () {
         const total = tappable.length;
         const assigned = tappable.filter(l => l.assigned).length;
         if (total > 0 && assigned < total) {
-            const controls = document.getElementById('tap-controls');
-            if (controls) controls.classList.remove('hidden');
+            const tapBtn = document.getElementById('tapBtn');
+            if (tapBtn) tapBtn.disabled = false;
         }
         updateTapProgress();
         if (MOMO.play.updateDiffBanner) MOMO.play.updateDiffBanner();
@@ -216,7 +214,8 @@ MOMO.tap = (function () {
 
         document.addEventListener('keydown', (e) => {
             const tapControls = document.getElementById('tap-controls');
-            if (!tapControls || tapControls.classList.contains('hidden')) return;
+            const tapBtnEl = document.getElementById('tapBtn');
+            if (!tapControls || !tapBtnEl || tapBtnEl.disabled) return;
             const tag = (e.target && e.target.tagName) || '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
             // v1.12: keydown(押下時) に発火。長押し repeat は無視。

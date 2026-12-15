@@ -29,6 +29,9 @@
   function logSkip(m) { var n = Date.now(); if (n - lastSkip > 5000) { lastSkip = n; log(m); } } // 効果音が鳴らなかった理由（5秒に1回まで）
 
   var ctx = null, bgmGain = null, sfxGain = null, on = false;
+  // 2026-12-15：全自動で、ブラウザが触れる前の音を止めたとき（iPhone はいつも）に知らせる先。tarot.js が全自動のときだけ決める
+  //   show()＝音の確認の窓を出す、hide(e)＝触れて鳴り出したので窓を下げる
+  var blocked = { show: null, hide: null };
   function ensure() {
     if (ctx) return ctx;
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -187,12 +190,17 @@
     var LONG = 60 * 60 * 1000, hiddenAt = 0, armed = false;
     function arm() {
       if (!on || armed) return; armed = true;
+      var EV = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']; // 2026-12-15：指で触れたときにも効くように（全自動の resume と同じ）
       var h = function (e) {
-        armed = false; window.removeEventListener('pointerdown', h); window.removeEventListener('keydown', h);
         log('戻ってから触れた（' + e.type + '）→ 音を再開');
-        wake('触れた');
+        wake('触れた').then(function () {
+          if (!ctx || ctx.state !== 'running') return; // まだ鳴らせなければ次に触れたときにもう一度
+          armed = false; EV.forEach(function (n) { window.removeEventListener(n, h); });
+          if (blocked.hide) blocked.hide(e);
+        });
       };
-      window.addEventListener('pointerdown', h); window.addEventListener('keydown', h);
+      EV.forEach(function (n) { window.addEventListener(n, h); });
+      if (blocked.show && (!ctx || ctx.state !== 'running')) blocked.show(); // 全自動：画面が戻っても鳴らせなかった（iPhone のロックのあとなど）
       log('触れるのを待つ');
     }
     document.addEventListener('visibilitychange', function () {
@@ -237,12 +245,16 @@
       var body = document.createElement('div'); body.hidden = true;
       dbgHead = document.createElement('div'); dbgHead.style.cssText = 'margin:6px 0;color:#fdba74';
       var copy = document.createElement('button'); copy.textContent = '記録を写す'; copy.style.cssText = btn.style.cssText;
-      var clr = document.createElement('button'); clr.textContent = '記録を消す'; clr.style.cssText = btn.style.cssText + ';margin-left:6px;background:#555';
+      // 2026-12-15：「記録を消す」だけだと今日の占いの記録を消すボタンと取り違えた（利用者）。この窓の記録だけを消すと分かる名前にし、
+      //   今日の占いを消すボタン（ページの下の「試験用：今日の記録を消す」と同じ働き）もここに置く
+      var clr = document.createElement('button'); clr.textContent = 'この窓の記録を消す'; clr.style.cssText = btn.style.cssText + ';margin-left:6px;background:#555';
+      var today = document.createElement('button'); today.textContent = '今日の占いを消す'; today.style.cssText = btn.style.cssText + ';margin-left:6px;background:#7c2d12';
+      today.onclick = function () { var d = document.getElementById('devReset'); if (d) { d.click(); window.scrollTo(0, 0); } };
       dbgList = document.createElement('pre'); dbgList.style.cssText = 'margin:6px 0 0;max-height:40vh;overflow:auto;white-space:pre-wrap';
       btn.onclick = function () { body.hidden = !body.hidden; btn.textContent = body.hidden ? '音DBG ▴開く' : '音DBG ▾閉じる'; dbgRender(); dbgState(); };
       copy.onclick = function () { var s = dbgHead.textContent + '\n' + dbgText(); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () { copy.textContent = '写した'; }, function () { copy.textContent = '写せなかった'; }); setTimeout(function () { copy.textContent = '記録を写す'; }, 1500); };
       clr.onclick = function () { logs = []; try { localStorage.removeItem(LOGKEY); } catch (e) {} dbgRender(); };
-      body.appendChild(dbgHead); body.appendChild(copy); body.appendChild(clr); body.appendChild(dbgList);
+      body.appendChild(dbgHead); body.appendChild(copy); body.appendChild(clr); if (document.getElementById('devReset')) body.appendChild(today); body.appendChild(dbgList);
       box.appendChild(btn); box.appendChild(body); document.body.appendChild(box);
       setInterval(dbgState, 1000); dbgRender();
     };
@@ -266,23 +278,38 @@
     },
     // 全自動モード（2026-12-09）：確かめずに、覚えている音量・ミュートのまま鳴らす。
     //   ブラウザが操作の前の再生を止めていれば（AudioContext が suspended のまま）、最初に触れたときに鳴り出す
-    resume: function () {
+    resume: function (cb) { // cb(鳴らせたか)：全自動は、鳴らせたときだけすぐ引き始める（止められたら確認の窓に答えてから）
       on = true; apply();
       Object.keys(SFX).forEach(function (n) { load(ASSETS + SFX[n]); });
       resumeCtx().then(function () {
-        if (ctx && ctx.state === 'running') { if (!cur) nextBgm(); return; }
-        var h = function () {
-          window.removeEventListener('pointerdown', h, true); window.removeEventListener('keydown', h, true);
-          resumeCtx().then(function () { if (on && !cur) nextBgm(); });
+        if (ctx && ctx.state === 'running') { log('全自動：触れずに鳴らせた'); if (!cur) nextBgm(); if (cb) cb(true); return; }
+        if (cb) cb(false);
+        log('全自動：ブラウザが触れる前の音を止めている（土台が ' + (ctx ? ctx.state : 'なし') + '）→ 触れたときに鳴らす');
+        if (blocked.show) blocked.show();
+        // 2026-12-15：ブラウザが「操作」と数える出来事は端末で違う（指では pointerdown でなく pointerup・touchend・click）。
+        //   鳴り出すまで外さずに待つ（前は最初の pointerdown で外していたので、指で触れても鳴らないことがあった）
+        var EV = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+        var done = false; // 1回触れると pointerdown・pointerup・click が続けて来るので、鳴らすのは1度だけ
+        var h = function (e) {
+          resumeCtx().then(function () {
+            if (done || !ctx || ctx.state !== 'running') return;
+            done = true;
+            EV.forEach(function (n) { window.removeEventListener(n, h, true); });
+            log('全自動：触れて鳴らせた（' + e.type + '）');
+            if (blocked.hide) blocked.hide(e);
+            if (on && !cur && !st.bgmMute) nextBgm();
+          });
         };
-        window.addEventListener('pointerdown', h, true); window.addEventListener('keydown', h, true);
+        EV.forEach(function (n) { window.addEventListener(n, h, true); });
       });
     },
     isOn: function () { return on; },
+    onBlocked: function (show, hide) { blocked.show = show; blocked.hide = hide; },
     setPool: setPool,
     nowPlaying: function () { return cur ? (list && list[last]) : null; }, // 確認用
     wake: wake, rebuild: rebuild, // 確認用（作り直しと立て直しを手で試す）
     play: play,
+    log: log, // 占いの流れも同じ記録に書く（2026-12-15：試験用の記録消しが効かない件の手がかり）
     bindVisibility: bindVisibility
   };
 })();

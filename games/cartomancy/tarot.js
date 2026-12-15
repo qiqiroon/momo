@@ -17,7 +17,7 @@
   // ───── 言語（lib/momo-lang。猫語は鳴き声にする）
   var APP = 'tarot', LANGS = ['ja', 'en', 'zh', 'cat'];
   var SUBTITLE = { ja: 'Small Fortunes for Nine Lives', en: 'Small Fortunes for Nine Lives', zh: '献给九条命的小小运势' }; // 2026-12-07 利用者の決定（「猫に九生あり」から。猫・髭・尻尾の言葉は使わない）
-  var CAT_KEEP = { musicTitle: 1, musicBody: 1, musicYes: 1, musicNo: 1, setTitle: 1, devReset: 1, autoMode: 1, autoNote: 1, // 確かめの言葉は猫語にしない
+  var CAT_KEEP = { musicTitle: 1, musicBody: 1, musicYes: 1, musicNo: 1, setTitle: 1, devReset: 1, devResetDone: 1, autoMode: 1, autoNote: 1, // 確かめの言葉は猫語にしない
     credLink: 1, credTitle: 1, credApp: 1, credArt: 1, credArtLine: 1, credArtScan: 1, credArtCat: 1, credArtSrc: 1, credArtNote: 1, credMeaning: 1, credMeaningSrc: 1, credMeaningNote: 1, credBgm: 1, credSe: 1, credSynth: 1, credClose: 1 }; // クレジットも猫語にしない（花札と同じ）
   if (window.MomoLang) MomoLang.bind(APP, { supportedLangs: LANGS });
   function detect() {
@@ -50,7 +50,7 @@
   function name(ci) { var c = D.cards[ci]; return lang === 'cat' ? meowWord('card' + ci) : D.cardName(c, base()); }
 
   // ───── 札の絵（cards/decks.js の DECKS。絵が出なくても札の名前は出す）
-  var IDX_ART = load('art', 'cat'); // まだ選んだことがなければ猫デッキ（2026-12-07 利用者の指示：猫を優先）
+  var IDX_ART = load('art', 'cat'); // 前回選んだデッキ（全自動はこれで引く）。まだ選んだことがなければ猫デッキ（2026-12-07・2026-12-15 利用者の指示）
   function art() { return (typeof DECKS !== 'undefined' && DECKS[IDX_ART]) ? DECKS[IDX_ART] : null; }
   function applyArt() {
     var a = art(), ar = a ? a.ar : '2 / 3';
@@ -91,7 +91,9 @@
     $('ledger').innerHTML = '<div class="lt">' + esc(t('ledgerTitle')) + '</div>' +
       log.map(function (l) { return '<div><time>' + hms(l[0]) + '</time><span>' + esc(logText(l)) + '</span></div>'; }).join('');
   }
+  function flow(m) { try { S.log('占い：' + m); } catch (e) {} } // 「音DBG」の記録に占いの流れを残す（2026-12-15）
   function commit(done) {
+    flow('記録を書いた（' + (done ? '済み' : '3枚が決まった') + '・全自動 ' + (AUTO ? 'オン' : 'オフ') + '）');
     rec = { date: dayKey(), deck: deck.map(function (x) { return [x.c, x.rev ? 1 : 0]; }), picks: picks.slice(), log: log, seed: rec && rec.seed || D.randInt(1e9), done: !!done,
       choice: rec && rec.choice || {} };
     save('today', rec);
@@ -121,7 +123,11 @@
   // ───── 遅らせて動かす処理は、やり直し（start）をまたがない
   //   「今日の記録を消す」などで始め直したとき、前の回のめくり・表返しの予約が新しい山で動かないようにする
   var gen = 0;
-  function later(fn, ms) { var g = gen; return setTimeout(function () { if (g === gen) fn(); }, ms); }
+  // 音の確認の窓が出ている間は、予約した処理を待たせる（2026-12-15 利用者の指示：確認中は全自動を進めない）
+  var paused = false, pausedQ = [];
+  function later(fn, ms) { var g = gen; return setTimeout(function () { if (g !== gen) return; if (paused) { pausedQ.push(function () { if (g === gen) fn(); }); return; } fn(); }, ms); }
+  function pauseAll() { paused = true; document.body.classList.add('paused'); }
+  function resumeAll() { if (!paused) return; paused = false; document.body.classList.remove('paused'); var q = pausedQ; pausedQ = []; q.forEach(function (f) { f(); }); }
 
   // ───── 場面
   // ───── 画面の大きさに合わせる
@@ -161,7 +167,7 @@
     gen++; document.body.classList.remove('autoplay'); autoPicked = false; rec = null; deck = D.freshDeck(); log = []; mine = 0; picks = []; cutK = null; moves = []; animating = false; spreadWaiting = false;
     $('stack').className = 'stack'; var tb = document.querySelector('.table'); tb.classList.remove('side', 'reading', 'done'); tb.style.width = tb.style.marginLeft = ''; $('three').style.maxWidth = '';
     note('logMade', { n: deck.length });
-    only(['st1']); $('deckStep').hidden = false; $('shuffleStep').hidden = true; $('mk').style.display = $('lb').style.display = 'none';
+    only(['st1']); $('modeStep').hidden = false; $('deckStep').hidden = true; $('shuffleStep').hidden = true; document.documentElement.classList.add('mode-choosing'); $('mk').style.display = $('lb').style.display = 'none';
     $('cutBtn').disabled = $('rotBtn').disabled = true;
     $('spread').className = 'spread'; $('spread').innerHTML = ''; $('three').innerHTML = ''; $('st4').innerHTML = '';
     $('already').hidden = true; $('newDay').hidden = true;
@@ -243,12 +249,13 @@
     $('mk').style.display = $('lb').style.display = 'block'; $('lb').textContent = t('barLabel', { k: k });
   }
   function autoRun() {
-    if (!deck || picks.length || rec) return;
+    if (!deck || picks.length || rec) { flow('全自動を始めなかった（' + (!deck ? '山なし' : picks.length ? '選び済み' : '記録あり') + '）'); return; }
+    flow('全自動を始めた');
     document.body.classList.add('autoplay'); // 自動で進めている間は、山・帯・札を押せなくする（CSS）
     note('logAuto');
-    $('deckStep').hidden = true; $('shuffleStep').hidden = false;
+    $('modeStep').hidden = $('deckStep').hidden = true; $('shuffleStep').hidden = false; document.documentElement.classList.remove('mode-choosing');
     // 混ぜる：手で押したときと同じ速さで 6〜10 回
-    var n = 6 + D.randInt(5), done = 0, stk = $('stack'), snd = S.play('deal', 1.6, { loop: true });
+    var n = 6 + D.randInt(5), done = 0, stk = $('stack'), snd = shufSnd = S.play('deal', 1.6, { loop: true });
     stk.classList.add('shuf');
     var tick = function () {
       deck = D.riffle(deck); mine++; done++; showCount();
@@ -480,7 +487,8 @@
 
   // 同じ日の再訪：その日の結果をそのまま見せ、占いの言葉で断る
   function showToday() {
-    if (!needText(showToday)) return; // 文のファイルが届いてから（届く前に表返しを試すと、読みが無いので返らない）
+    if (!needText(showToday)) return;
+    flow('今日の記録を出した（' + (rec.done ? '済み' : 'めくる前') + '・' + rec.date + '）'); // 文のファイルが届いてから（届く前に表返しを試すと、読みが無いので返らない）
     deck = rec.deck.map(function (a) { return { c: a[0], rev: !!a[1] }; }); picks = rec.picks.slice(); log = rec.log || [];
     only(['st2', 'st3', 'st4', 'st5']);
     $('spread').className = 'spread locked'; renderSpread(false);
@@ -539,6 +547,7 @@
     if (!$('st5').hidden) ledger();
     if (!$('already').hidden) $('already').textContent = t('already');
     if (window.MomoAbout) MomoAbout.apply(lang);
+    if (window.TarotPlayUI) TarotPlayUI.relang();
     if (!$('ovCard').hidden && cbCi !== null) { if (!$('cbIndex').hidden) buildIndex(); else openCard(cbCi); } // 拡大の窓を開いたまま言語を変えたら、窓の中も言い直す
   }
   $('lang-select').onchange = function () {
@@ -563,17 +572,26 @@
   $('sfxMute').onchange = function () { S.mute('sfx', this.checked); };
   function setArt(v) {
     IDX_ART = v; save('art', IDX_ART); applyArt();
+    if (window.TarotPlayUI) TarotPlayUI.rerender();
     needText(); // デッキの語り口の文を先に読み込んでおく
     if ($('spread').children.length) { applyLang(); fitSpread(); fitReading(); } // 出ている札を描き直す（読みの文もデッキの語り口に替わる）
   }
   $('artSel').onchange = function () { setArt(this.value); };
-  $('autoChk').checked = AUTO; // 保存するだけ。効くのは次に開いたとき
+  $('autoChk').checked = !!load('auto', false); // 保存するだけ。効くのは次に開いたとき（記録消しのあとの1回だけ効かせないときも、設定はオンのまま見せる）
   $('autoChk').onchange = function () { save('auto', this.checked); };
+  // 占う／遊ぶ（2026-12-15）：占うを選ぶとデッキを選ぶ場面へ。遊ぶはその場で遊ぶ画面へ（enterPlay。アドレスは変えない）
+  //   今日の占いが済んでいる日は、占うを押すと今日の結果を出す（起動はいつも選ぶ場面から＝2026-12-15 利用者の指示）
+  var todayWaiting = false;
+  $('modeFortune').onclick = function () {
+    S.play('pa', 0.6); document.documentElement.classList.remove('mode-choosing');
+    if (todayWaiting) { todayWaiting = false; $('modeStep').hidden = true; showToday(); return; }
+    $('modeStep').hidden = true; $('shuffleStep').hidden = false; // 選んだデッキで、すぐ混ぜる場面へ
+  };
   [].forEach.call(document.querySelectorAll('#deckPick button'), function (b) {
     // 選ぶと、選ぶところが消えて混ぜる場面が出る（2026-12-07 利用者の指示）
-    b.onclick = function () {
+    b.onclick = function () { // 2026-12-15：選ぶだけ（占う／遊ぶは同じ画面の下のボタンで）
       if (IDX_ART !== b.getAttribute('data-deck')) setArt(b.getAttribute('data-deck'));
-      S.play('pa', 0.6); $('deckStep').hidden = true; $('shuffleStep').hidden = false;
+      S.play('pa', 0.4);
     };
   });
   $('gear-btn').onclick = function (e) { e.stopPropagation(); reflectVol(); $('settings').hidden = !$('settings').hidden; };
@@ -736,12 +754,18 @@
   };
   $('credClose').onclick = function () { $('ovCredits').hidden = true; };
   $('ovCredits').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
-  function askMusic() { reflectVol(); $('ovMusic').hidden = false; }
+  function askMusic() { reflectVol(); $('ovMusic').hidden = false; pauseAll(); }
   // 全自動モードは、起動したときの音の確認に答えてから動き出す（答える前に進むと、音が鳴らず流れを見逃すため）
   var autoPending = AUTO;
   function afterMusic() { if (autoPending) { autoPending = false; autoRun(); } }
-  $('musicYes').onclick = function () { $('ovMusic').hidden = true; S.enable(true); reflectVol(); afterMusic(); };
-  $('musicNo').onclick = function () { $('ovMusic').hidden = true; S.enable(false); reflectVol(); afterMusic(); };
+  $('musicYes').onclick = function () { $('ovMusic').hidden = true; S.enable(true); reflectVol(); resumeAll(); afterMusic(); };
+  $('musicNo').onclick = function () { $('ovMusic').hidden = true; S.enable(false); reflectVol(); resumeAll(); afterMusic(); };
+  // 2026-12-15：全自動でも、ブラウザが触れる前の音を止めたとき（iPhone はいつも）は音の確認の窓を出す。押せば（窓のほかを触っても）鳴る。
+  //   窓のほかを触って鳴り出したら窓を下げる（窓の中の音量のつまみを触っただけなら残す）
+  if (AUTO) S.onBlocked(function () { askMusic(); }, function (e) {
+    var box = document.querySelector('#ovMusic .music-box');
+    if (!(box && e && e.target && box.contains(e.target))) { $('ovMusic').hidden = true; resumeAll(); afterMusic(); }
+  });
   S.bindVisibility(function () { if (AUTO) S.resume(); else askMusic(); }); // 1時間以上ぶりの復帰も、全自動なら確かめずに鳴らす
 
   // 画面を消さない（2026-12-09 利用者の指示：スクリーンセーバーの抑止）。Screen Wake Lock で、このページが前に出ている間は画面を点けたままにする。
@@ -761,13 +785,21 @@
   //   （2026-12-09 利用者の指示。公開後も同じ日に引き直して確かめられるように。&debug=1 でもよい）
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]debug=1(&|$)/.test(location.search)) {
     $('devReset').hidden = false;
-    $('devReset').onclick = function () { drop('today'); start(); if (AUTO) autoRun(); };
+    // 2026-12-15 利用者の指示：押したら記録を消すだけ。読み直しも占いの始め直しもしない（頭から見たいときは、利用者が自分で読み直す）
+    $('devReset').onclick = function () {
+      var b = this; drop('today');
+      if (todayWaiting) { todayWaiting = false; start(); } // 選ぶ場面で待っている（済んだ日）なら、占うを押したとき新しく引けるように中身だけ用意し直す（画面は選ぶ場面のまま）
+      flow('試験用の記録消しを押した（記録 ' + (localStorage.getItem('momoTarot.today') ? '残った' : '消えた') + '・画面はそのまま）');
+      b.textContent = t('devResetDone'); setTimeout(function () { b.textContent = t('devReset'); }, 3000);
+    };
   }
 
   // ───── 起動の演出（2026-12-07 利用者の指示）：黒い幕に猫デッキの札が上から10枚ほど落ちて、ばらばらに積もる。
   //   積もったら「猫のタロット占い」（各言語）を1秒出し、幕を消して通常の画面へ。押すと飛ばせる。動きを減らす設定なら出さない
   function playIntro(done) {
     var ov = $('intro'), finished = false;
+    // 占い⇔遊ぶの行き来では、起動の演出を繰り返さない（2026-12-15）
+    try { if (sessionStorage.getItem('momoTarot.skipIntro')) { sessionStorage.removeItem('momoTarot.skipIntro'); if (ov) ov.remove(); done(); return; } } catch (e) {}
     function finish() {
       if (finished) return; finished = true;
       ov.classList.add('out'); setTimeout(function () { ov.remove(); }, 450); done();
@@ -809,9 +841,40 @@
 
   // ───── 始める
   applyArt(); applyLang();
+  // 札遊び：「遊ぶ」を押したら、アドレスを変えずにその場で遊ぶ画面へ切り替える（2026-12-15 利用者の決まり：アドレスの ? 以下は開発用で、利用者に見せない）。
+  //   部品は切り替えるときに初めて読み込む（占いだけの人に余計な読み込みをさせない）。?play は無くした（利用者の指示。? で残すのは debug=1 だけ）
+  var playing = false;
+  function loadPlay(done) {
+    var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'tarot-play.css'; document.head.appendChild(link);
+    var parts = ['tarot-play-rules.js', 'tarot-play-ai.js', 'tarot-play-marks.js', 'tarot-play-ui.js'];
+    (function next(i) {
+      if (i >= parts.length) { done(); return; }
+      var sc = document.createElement('script'); sc.src = parts[i]; sc.onload = function () { next(i + 1); }; document.body.appendChild(sc);
+    })(0);
+  }
+  function startPlay() {
+    TarotPlayUI.start({ deckReady: true, t: t, lang: function () { return lang; }, base: base, meow: meowText, cardName: name, art: function () { return IDX_ART; }, setArt: setArt, sound: S,
+      back: function () { // 占いへ：アドレスはそのまま読み直す
+        try { sessionStorage.setItem('momoTarot.skipIntro', '1'); } catch (e) {}
+        location.reload();
+      } });
+  }
+  function enterPlay() {
+    if (playing) return; playing = true;
+    gen++; document.body.classList.remove('autoplay'); document.documentElement.classList.remove('mode-choosing');
+    if (shufSnd) try { shufSnd.stop(); } catch (e) {} // 混ぜている途中の音を止める
+    flow('遊ぶへ切り替えた');
+    loadPlay(startPlay);
+  }
+  [].forEach.call(document.querySelectorAll('.play-go'), function (b) { b.addEventListener('click', enterPlay); });
   rec = load('today', null);
-  if (rec && rec.date === dayKey() && rec.picks && rec.picks.length === 3) showToday(); else { drop('today'); start(); if (AUTO) { $('deckStep').hidden = true; $('shuffleStep').hidden = false; } } // 全自動はデッキを選ぶ場面を出さない（前回のデッキで引く）
+  flow('開いた（記録 ' + (rec ? rec.date + '・' + (rec.picks ? rec.picks.length : 0) + '枚・' + (rec.done ? '済み' : '途中') : 'なし') + '・全自動 ' + (AUTO ? 'オン' : 'オフ') + '）');
+  // 起動（2026-12-15 利用者の指示）：演出のあと、全自動でなければいつも「占う／遊ぶ」を選ぶ場面から。済んだ日も同じ（占うで今日の結果）。全自動は自動で占う（済んだ日は結果）
+  var hasToday = rec && rec.date === dayKey() && rec.picks && rec.picks.length === 3;
+  if (hasToday && !AUTO) { todayWaiting = true; only(['st1']); $('modeStep').hidden = false; $('deckStep').hidden = $('shuffleStep').hidden = true; document.documentElement.classList.add('mode-choosing'); }
+  else if (hasToday) showToday(); else { drop('today'); start(); if (AUTO) { $('modeStep').hidden = $('deckStep').hidden = true; $('shuffleStep').hidden = false; document.documentElement.classList.remove('mode-choosing'); } } // 全自動はデッキを選ぶ場面を出さない（前回のデッキで引く）
   // 演出が終わってから、音を鳴らしてよいか聞く。全自動モードは聞かずに、覚えている音の設定のまま鳴らして引き始める（2026-12-09 利用者の指示）
-  playIntro(function () { if (AUTO) { S.resume(); reflectVol(); afterMusic(); } else askMusic(); });
+  // 全自動：音を鳴らせたら引き始める。ブラウザが音を止めていたら（iPhone など）音の確認の窓を出し、答えるまで進めない（2026-12-15）
+  playIntro(function () { if (AUTO) { reflectVol(); S.resume(function (ok) { if (ok) afterMusic(); }); } else askMusic(); });
   window.__tarot = { sound: S, rec: function () { return rec; } }; // 確認用
 })();

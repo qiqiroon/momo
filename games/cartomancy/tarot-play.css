@@ -1,0 +1,129 @@
+/* MOMO Cartomancy — 札遊び（フレンチタロット）の画面。?play のときだけ読む（2026-12-15）
+   卓の見本（play-mockup\index.src.html）の形：上に帯、真ん中に卓（左＝西・上＝北・右＝東、真ん中に場）、下に手札。携帯は横持ち */
+html.play-mode, html.play-mode body { overflow:hidden; height:100%; }
+html.play-mode main, html.play-mode #momo-about, html.play-mode footer, html.play-mode #top > header { display:none !important; }
+#playRoot { position:fixed; inset:0; z-index:350; display:grid; grid-template-rows:auto 1fr auto auto; background:var(--bg);
+  background-image:radial-gradient(ellipse 60% 45% at 50% 45%, rgba(234,88,12,.10), transparent 70%); color:var(--text);
+  font-family:'Noto Sans JP',sans-serif; user-select:none; -webkit-user-select:none; }
+
+/* 帯：右は言語と歯車（.top-right）の場所を空ける */
+.pbar { display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px; padding:10px 170px 8px 14px; border-bottom:1px solid var(--border); font-size:12px; color:var(--text-muted, #8a8a8a); min-height:50px; }
+.pgame { font-family:'Fredoka One',cursive; font-weight:400; font-size:17px; color:var(--orange-mid); letter-spacing:.02em; }
+.pinfo { display:flex; flex-wrap:wrap; gap:2px 14px; }
+.pinfo b { color:var(--text); font-weight:500; }
+.ptag { color:var(--orange-light); }
+.pback { margin-left:auto; color:var(--text-muted, #8a8a8a); text-decoration:none; border:1px solid var(--border-strong); border-radius:999px; padding:2px 12px; font:inherit; font-size:12px; background:transparent; cursor:pointer; }
+.pback:hover { color:var(--text); }
+
+/* 卓 */
+.ptable { position:relative; min-height:0; display:grid; grid-template-columns:150px 1fr 150px; grid-template-rows:auto 1fr; padding:6px 12px 0; }
+.pseat { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:12px; text-align:center; }
+.pseat.s3 { grid-column:1; grid-row:1 / 3; justify-content:center; }
+.pseat.s2 { grid-column:2; grid-row:1; flex-direction:row; justify-content:center; gap:8px; }
+.pseat.s1 { grid-column:3; grid-row:1 / 3; justify-content:center; }
+.pseat .pname { color:var(--text); white-space:nowrap; }
+.pseat .pname i { font-style:normal; margin-left:5px; font-size:10px; padding:1px 6px; border-radius:999px; background:#333; color:#ddd; }
+.pseat .pname i.tk { background:var(--orange); color:#fff; }
+.pseat .pcnt { color:var(--text-muted, #8a8a8a); font-size:11px; }
+.pseat.turn .pname { color:var(--orange-light); }
+.pseat .pbid { font-size:11px; color:var(--orange-light); }
+.pbacks { position:relative; }
+.pbacks .pc { position:absolute; top:0; }
+.pbub { position:absolute; left:50%; top:-4px; transform:translate(-50%,-100%) scale(.9); background:var(--surface2, #1a1a1a); border:1px solid var(--orange-mid); color:#fff; border-radius:8px; padding:3px 10px; font-size:12px; white-space:nowrap; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:5; }
+.pbub.on { opacity:1; transform:translate(-50%,-100%) scale(1); }
+.pseat.s2 .pbub { top:auto; bottom:-6px; transform:translate(-50%,100%) scale(.9); } .pseat.s2 .pbub.on { transform:translate(-50%,100%) scale(1); }
+
+/* 場：4人の札を十字に */
+.ptrick { grid-column:2; grid-row:2; justify-self:center; align-self:center; position:relative; transition:transform .45s ease, opacity .45s ease; }
+.ptrick.take { opacity:0; } .ptrick.take.b { transform:translateY(40%); } .ptrick.take.t { transform:translateY(-40%); } .ptrick.take.l { transform:translateX(-40%); } .ptrick.take.r { transform:translateX(40%); }
+.pslot { position:absolute; }
+.pslot.b { left:50%; bottom:0; transform:translateX(-50%); } .pslot.t { left:50%; top:0; transform:translateX(-50%); }
+.pslot.l { left:0; top:50%; transform:translateY(-50%); } .pslot.r { right:0; top:50%; transform:translateY(-50%); }
+
+/* 回の結果：獲得した札を光らせ、誰が獲得したかと点 */
+.pslot.win .pc { box-shadow:0 0 0 2px var(--orange-mid), 0 0 14px rgba(251,146,60,.7); }
+.pwinlab { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(10,10,10,.9); border:1px solid var(--orange-mid); color:#fff; font-size:13px; padding:4px 12px; border-radius:999px; white-space:nowrap; z-index:3; }
+/* 途中の点と宣言（卓の左上） */
+.pscore { position:absolute; left:10px; top:6px; z-index:4; background:rgba(17,17,17,.88); border:1px solid var(--border-strong); border-radius:8px; padding:6px 10px; font-size:12px; line-height:1.5; max-width:260px; }
+.pscore[hidden] { display:none; }
+.pscore b { color:var(--text); font-weight:600; } .pscore b.o { color:var(--orange-light); }
+.pscore .sc2 { color:var(--text); } .pscore .sc3 { color:var(--text-muted, #8a8a8a); font-size:10.5px; }
+.sbar { height:5px; background:#2a2a2a; border-radius:3px; margin:2px 0 3px; overflow:hidden; } .sbar i { display:block; height:100%; background:var(--orange-mid); }
+
+/* 札：猫の絵は四隅が透明なので地を敷かない。ノーマルは紙の色としみ（tarot.css の --paper-bg） */
+.pc { position:relative; aspect-ratio:2/3; --ink:#5b4d3c; border-radius:4% / 2.7%; }
+.pc.line { aspect-ratio:543/905; background:var(--paper-bg); --ink:#000; border-radius:3.5% / 2.1%; }
+.pc img { width:100%; height:100%; display:block; pointer-events:none; }
+.pc.back { background:url("cards/back-cat.svg") center / 100% 100% no-repeat; }
+.pc.back.line { background:url("cards/back-line.svg") center / 100% 100% no-repeat; }
+.pidx { position:absolute; left:2.4%; top:1.5%; display:flex; flex-direction:column; align-items:center; pointer-events:none; }
+.pidx.fld { top:calc(1.5% + 1px); }
+.pidx .ic { display:block; }
+
+/* ガイド（場面ごとの説明。帯の「ガイド」で出す・消す） */
+.pgbtn { font:inherit; font-size:11px; padding:2px 10px; border-radius:999px; border:1px solid var(--border-strong); background:transparent; color:var(--text-muted, #8a8a8a); cursor:pointer; margin-left:auto; }
+.pgbtn.on { border-color:var(--orange-mid); color:var(--orange-light); }
+.pgbtn + .pback { margin-left:0; }
+.pguide { margin:0 12px 4px; padding:6px 12px; border-left:3px solid var(--orange-mid); background:rgba(234,88,12,.08); border-radius:0 8px 8px 0; font-size:12.5px; line-height:1.55; color:var(--text); }
+.pguide[hidden] { display:none; }
+.pguide p { margin:0; } .pguide .g2 { color:var(--text-muted, #8a8a8a); font-size:11.5px; margin-top:2px; }
+
+/* 手札 */
+.phandwrap { border-top:1px solid var(--border); padding:4px 12px 8px; }
+.phead { display:flex; flex-wrap:wrap; gap:0 12px; justify-content:space-between; font-size:12px; color:var(--text-muted, #8a8a8a); margin-bottom:2px; min-height:18px; }
+.phead b { color:var(--orange-light); font-weight:500; }
+.phand { position:relative; }
+.phand .hc { position:absolute; bottom:0; transition:transform .15s; cursor:pointer; }
+.phand .hc.no { filter:brightness(.45) saturate(.5); cursor:default; }
+.phand .hc.pick { transform:translateY(-14%); }
+
+/* 真ん中の窓（宣言・犬・ポワニェ・点） */
+.ppanel { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:20; max-width:min(560px, calc(100% - 24px)); max-height:calc(100% - 8px); overflow:auto;
+  background:rgba(17,17,17,.94); border:1px solid var(--border-strong); border-radius:12px; padding:14px 18px; box-shadow:0 10px 30px rgba(0,0,0,.6); text-align:center; }
+.ppanel.low { top:auto; bottom:6px; transform:translateX(-50%); padding:8px 14px; }
+.psay { margin:0 0 10px; font-size:14px; color:var(--text); line-height:1.6; }
+.psay.ok { color:#fbbf24; } .psay.ng { color:var(--orange-light); }
+.psmall { margin:8px 0 0; font-size:11px; color:var(--text-muted, #8a8a8a); line-height:1.5; }
+.pbtns { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.pbtns button, .pdecks button { font:inherit; font-size:13px; padding:7px 14px; border-radius:8px; border:1px solid var(--border-strong); background:transparent; color:var(--text); cursor:pointer; }
+.pbtns button.main { background:var(--orange); border-color:var(--orange); color:#fff; }
+.pbtns button:disabled { opacity:.4; cursor:default; }
+.pdecks { display:flex; gap:16px; justify-content:center; }
+.pdecks button { display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 14px; }
+.pdecks img { width:86px; display:block; border-radius:5px; }
+.pdecks button[data-deck="line"] img { background:var(--paper-bg); width:78px; }
+.pdecks button.on { border-color:var(--orange-mid); }
+.pbidlist { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; align-items:center; text-align:left; margin:0 auto; max-width:480px; }
+.pbidlist button { font:inherit; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid var(--border-strong); background:transparent; color:var(--text); cursor:pointer; white-space:nowrap; }
+.pbidlist button.main { background:var(--orange); border-color:var(--orange); color:#fff; }
+.pbidlist span { font-size:12px; color:var(--text); line-height:1.45; }
+.pdefs { margin-top:12px; padding-top:8px; border-top:1px solid #2a2a2a; text-align:left; }
+.pdefs p { margin:0 0 5px; font-size:11.5px; line-height:1.55; color:#bdbdbd; }
+.pdog { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+.pres { margin:0 auto 12px; border-collapse:collapse; font-size:13px; }
+.pres th, .pres td { padding:3px 10px; border-bottom:1px solid #2a2a2a; text-align:left; white-space:nowrap; }
+.pres th { color:var(--text-muted, #8a8a8a); font-weight:400; }
+.pres tr.hd td { color:var(--text-muted, #8a8a8a); font-size:11px; }
+.pres td.up { color:#fbbf24; } .pres td.dn { color:var(--orange-light); }
+.pres i { font-style:normal; font-size:10px; padding:0 6px; border-radius:999px; background:var(--orange); color:#fff; }
+
+/* 携帯の横持ち（高さが低い）：帯と席を細く */
+@media (orientation:landscape) and (max-height:500px) {
+  .pbar { padding:4px 160px 4px 10px; min-height:0; font-size:11px; } .pgame { font-size:14px; }
+  .ptable { grid-template-columns:104px 1fr 104px; padding:2px 8px 0; }
+  .pseat { font-size:11px; }
+  .phandwrap { padding:2px 10px 4px; } .phead { font-size:11px; }
+  .psay { font-size:13px; margin-bottom:6px; } .ppanel { padding:10px 14px; }
+  .ppanel:not(.low) { top:2px; transform:translateX(-50%); max-height:calc(100dvh - 34px - var(--handH, 150px) - 6px); } /* 卓が低いので、窓はガイドの上まで使う */
+  .pbidlist { gap:3px 10px; } .pbidlist button { padding:3px 10px; font-size:12px; } .pbidlist span { font-size:11px; } .pdefs { margin-top:6px; padding-top:4px; } .pdefs p { font-size:10.5px; line-height:1.4; margin-bottom:3px; }
+  .pguide { font-size:11px; line-height:1.4; padding:2px 10px; margin:0 8px 2px; } .pguide .g2 { display:none; } /* 高さが足りないので、立場の説明（帯にもある）は出さない */
+  .pinfo .pwon { display:none; }
+  .pseat .pname i { display:block; width:max-content; margin:2px auto 0; } /* 宣言者の札は名前の下に（列が狭いので） */
+  .pscore { left:108px; top:2px; padding:3px 7px; font-size:10.5px; max-width:200px; line-height:1.35; } .pscore .sc3 { display:none; } .pwinlab { font-size:11px; padding:2px 8px; } .pbar { flex-wrap:nowrap; } .pinfo { flex-wrap:nowrap; overflow:hidden; white-space:nowrap; min-width:0; }
+  .pgbtn, .pback { flex:none; padding:1px 8px; }
+}
+/* 携帯の縦持ち：横向きにしてもらう（2026-12-12 利用者の決定） */
+.prot { display:none; }
+@media (orientation:portrait) and (max-width:820px) {
+  .prot { display:flex; position:fixed; inset:0; z-index:30; background:rgba(10,10,10,.96); color:var(--text); align-items:center; justify-content:center; font-size:16px; padding:24px; text-align:center; }
+}

@@ -43,7 +43,7 @@
 </head>
 <body>
 <div id="app">
-  <div id="left-pane" style="position:relative">
+  <div id="left-pane">
     <!-- v10: タイトルエリア（猫アイコン＋バージョン表示） -->
     <div id="left-title-area">
       <div id="left-title-cat">
@@ -93,11 +93,11 @@
     </div>
     <!-- v10: ライブラリ管理ボタンはタイトルエリアの下 -->
     <div id="left-lib-manage-bar">
-      <span id="restore-banner-text" style="font-size:11px;color:#aaaaaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;"></span>
+      <span id="restore-banner-text"></span>
       <button id="library-manage-btn">ライブラリ管理</button>
     </div>
     <!-- v8: ライブラリ管理パネル（left-pane内でposition:absolute） -->
-    <div id="library-manage-panel-inner" style="position:absolute;top:0;left:0;width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,0.18);border-radius:8px;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,0.6);display:none">
+    <div id="library-manage-panel-inner">
       <div id="lmp-header">
         <span id="lmp-title">ライブラリ管理</span>
         <button id="lmp-close-btn">✕</button>
@@ -109,22 +109,22 @@
         <button id="lmp-diff-btn" title="前回取込以降に変更されたファイルのみ再読み込みします">差分更新</button>
         <button id="lmp-lyrics-scan-btn" title="全フォルダの.lrcファイルをスキャンしてhasLyricsを更新">♪ 歌詞スキャン</button>
       </div>
-      <div style="padding:8px 12px;border-top:0.5px solid rgba(255,255,255,0.08);">
-        <button id="lmp-reset-btn" style="width:100%;background:none;border:1px solid #5a1a1a;color:#ff6b6b;font-size:11px;padding:6px 0;border-radius:4px;cursor:pointer;font-family:inherit;">🗑 DBリセット（完全初期化）</button>
+      <div class="lmp-reset-row">
+        <button id="lmp-reset-btn">🗑 DBリセット（完全初期化）</button>
       </div>
     </div>
-    <div id="left-header" style="padding:6px 16px 4px;border-bottom:0.5px solid var(--border);flex-shrink:0;">
+    <div id="left-header">
       <h2 id="left-folder-label">フォルダ</h2>
     </div>
     <input type="file" id="folder-input" webkitdirectory multiple accept=".mp3,.flac,.wav,.wave,.m4a,.ogg,.opus,.aif,.aiff,.wma,.dsf,.lrc">
-    <div id="load-status" style="padding:4px 16px;"></div>
+    <div id="load-status"></div>
     <!-- v8: 初期画面はfolder-treeの外に配置 -->
     <div id="initial-screen">
       <p id="initial-msg">音楽フォルダが登録されていません</p>
       <button id="initial-add-btn">＋ フォルダを追加</button>
     </div>
     <div id="folder-tree"></div>
-    <div id="left-selection-count" style="display:none">選択中: 0 フォルダ</div>
+    <div id="left-selection-count">選択中: 0 フォルダ</div>
     <!-- v7: エラーログエリア -->
     <div id="error-log-area" class="hidden">
       <div id="error-log-header">
@@ -134,7 +134,7 @@
       <div id="error-log-list"></div>
     </div>
   </div>
-  <div id="center-pane" style="position:relative">
+  <div id="center-pane">
     <div id="center-header">
       <h2>ライブラリ</h2>
       <div id="format-filter">
@@ -148,8 +148,8 @@
         <label class="fmt-check" id="fmt-label-wma"><input type="checkbox" id="chk-wma"> WMA</label>
         <label class="fmt-check" id="fmt-label-dsf"><input type="checkbox" id="chk-dsf"> DSF</label>
         <!-- v10b: プレイリストボタン（選択解除の左隣） -->
-        <button id="btn-playlist" style="margin-left:auto;">プレイリスト</button>
-        <button id="btn-clear-selection" style="background:none;border:0.5px solid var(--border-strong);color:var(--text-secondary);font-size:11px;padding:3px 8px;border-radius:4px;cursor:pointer;font-family:var(--font);white-space:nowrap;">選択解除</button>
+        <button id="btn-playlist">プレイリスト</button>
+        <button id="btn-clear-selection">選択解除</button>
       </div>
     </div>
     <!-- v10b: プレイリストスロットパネル（center-pane内でposition:absolute） -->
@@ -170,7 +170,7 @@
     <div id="library-list">
       <div id="library-empty">フォルダを読み込むと<br>ライブラリが表示されます</div>
     </div>
-    <div id="center-selection-count" style="display:none">選択中: 0 アイテム</div>
+    <div id="center-selection-count">選択中: 0 アイテム</div>
   </div>
 
   <div id="right-pane">
@@ -184,17 +184,17 @@
         <div id="meta-album">—</div>
         <div id="meta-track"></div>
         <!-- v8: 追加タグ（再生時読み込み） -->
-        <div id="meta-extra" style="display:none">
-          <div class="meta-extra-row" id="meta-composer" style="display:none"></div>
-          <div class="meta-extra-row" id="meta-disc" style="display:none"></div>
-          <div class="meta-extra-row" id="meta-genre" style="display:none"></div>
-          <div class="meta-extra-row" id="meta-year" style="display:none"></div>
-          <div class="meta-extra-row" id="meta-comment" style="display:none"></div>
+        <div id="meta-extra">
+          <div class="meta-extra-row" id="meta-composer"></div>
+          <div class="meta-extra-row" id="meta-disc"></div>
+          <div class="meta-extra-row" id="meta-genre"></div>
+          <div class="meta-extra-row" id="meta-year"></div>
+          <div class="meta-extra-row" id="meta-comment"></div>
         </div>
         <div id="meta-filepath"></div>
       </div>
     </div>
-    <div id="viz-wrap" style="position:relative;">
+    <div id="viz-wrap">
       <canvas id="viz"></canvas>
       <!-- V9: 歌詞表示エリア（viz-wrapと同じ位置に重ねて切り替え） -->
       <div id="lyrics-display"></div>
@@ -204,9 +204,9 @@
     <!-- V9: 歌詞コントロールバー -->
     <div id="lyrics-controls">
       <span id="lyrics-offset-label">タイミング:</span>
-      <span style="font-size:10px;color:var(--text-hint);">−</span>
+      <span class="lyrics-offset-sign">−</span>
       <input type="range" id="lyrics-offset-slider" min="-1" max="1" value="0" step="0.1">
-      <span style="font-size:10px;color:var(--text-hint);">＋</span>
+      <span class="lyrics-offset-sign">＋</span>
       <span id="lyrics-offset-val">0.0s</span>
       <!-- v10 改善2: 歌詞リセットボタン -->
     </div>
@@ -277,8 +277,8 @@
         <div class="eq-band"><span class="eq-band-label">16kHz</span><input type="range" class="eq-slider" data-i="4" min="-12" max="12" value="0" step="1"><span class="eq-band-val" id="eq-val-4">0</span></div>
       </div>
     </div>
-    <div id="playlist-info" style="padding:6px 16px;flex-shrink:0;display:flex;align-items:center;gap:8px;">
-      <span id="playlist-count" style="font-size:11px;color:var(--accent);">再生リスト: 0曲</span>
+    <div id="playlist-info">
+      <span id="playlist-count">再生リスト: 0曲</span>
     </div>
     <!-- v8: 再生リストパネル -->
     <div id="playlist-panel"></div>
@@ -294,9 +294,9 @@
     <option value="cat">CAT</option>
   </select>
   <!-- v10: 文字コード切替ボタンを言語ボタンの下に移動 -->
-  <div id="encoding-switcher-outer" style="display:none;">
-    <div id="encoding-switcher" style="display:flex;align-items:center;gap:4px;">
-      <span id="encoding-switcher-label" style="font-size:10px;color:var(--text-secondary);" title="FLAC/OGG/Opus等はUTF-8のため通常不要">文字コード:</span>
+  <div id="encoding-switcher-outer">
+    <div id="encoding-switcher">
+      <span id="encoding-switcher-label" title="FLAC/OGG/Opus等はUTF-8のため通常不要">文字コード:</span>
       <select id="enc-select" onchange="onEncChange(this.value)">
         <option value="auto">自動</option>
         <option value="sjis">Shift-JIS</option>
@@ -1838,13 +1838,13 @@ function updateSelectionCounts() {
   const nf = state.selectedFolders.size;
   const ni = state.selectedItems.artists.size + state.selectedItems.albums.size + state.selectedItems.tracks.size;
   if (nf > 0) {
-    leftCount.style.display = '';
+    leftCount.style.display = 'block';
     leftCount.textContent = t('selectedFolders').replace('N', nf);
   } else {
     leftCount.style.display = 'none';
   }
   if (ni > 0) {
-    centerCount.style.display = '';
+    centerCount.style.display = 'block';
     centerCount.textContent = t('selectedItems').replace('N', ni);
   } else {
     centerCount.style.display = 'none';
@@ -1980,7 +1980,7 @@ document.getElementById('lmp-reset-btn').addEventListener('click', async () => {
   try { db = await openDB(); } catch(e) { db = null; }
   // 初期画面に戻す
   document.getElementById('folder-tree').innerHTML = '';
-  document.getElementById('library-list').innerHTML = '<div id="library-empty" style="padding:40px 16px;text-align:center;color:var(--text-hint);font-size:13px;line-height:1.8;">' + t('noFolder') + '</div>';
+  document.getElementById('library-list').innerHTML = '<div id="library-empty">' + t('noFolder') + '</div>';
   document.getElementById('initial-screen').style.display = 'flex';
   // v10: ライブラリ管理ボタンは常時表示（left-lib-manage-bar内）
   document.getElementById('restore-banner-text').textContent = '';
@@ -2645,7 +2645,7 @@ function rebuildLibrary() {
   const list=document.getElementById('library-list');
   // 選択なし → 空メッセージ
   if (state.selectedFolders.size === 0 && state.allFiles.length > 0) {
-    list.innerHTML='<div id="library-empty" style="padding:40px 16px;text-align:center;color:var(--text-hint);font-size:13px;line-height:1.8;">' + t('selectFolder') + '</div>';
+    list.innerHTML='<div id="library-empty">' + t('selectFolder') + '</div>';
     return;
   }
   const files=getFilesForFolder();
@@ -2707,7 +2707,7 @@ function rebuildLibrary() {
     });
   });
   if (Object.keys(byArtist).length===0) {
-    list.innerHTML='<div id="library-empty" style="padding:40px 16px;text-align:center;color:var(--text-hint);font-size:13px;line-height:1.8;">' + t('noTracks') + '</div>';
+    list.innerHTML='<div id="library-empty">' + t('noTracks') + '</div>';
     return;
   }
   list.innerHTML='';
@@ -2756,9 +2756,8 @@ function rebuildLibrary() {
           : track.lyricsDisabled
             ? `<span class="lib-lyrics-disabled-icon" title="${t('lyricsDisabledTitle')}">♪</span>`  // v11.02: BUG-C ♩→♪グレー
             : '';
-        const badgeStyle = noPlay ? 'opacity:0.45;' : '';
-        const noPlayIcon = noPlay ? '<span style="font-size:9px;margin-left:1px;" title="' + t('noPlayInBrowser') + '">🚫</span>' : '';
-        trackRow.innerHTML=`<span class="fmt-badge" style="${badgeStyle}">${track.format.toUpperCase()}${noPlayIcon}</span><span class="lib-track-num">${numStr}</span><span class="lib-track-name">${esc(track.title)}${lyricsIcon}</span><span class="lib-track-dur">${durStr}</span>`;
+        const noPlayIcon = noPlay ? '<span class="lib-no-play-icon" title="' + t('noPlayInBrowser') + '">🚫</span>' : '';
+        trackRow.innerHTML=`<span class="fmt-badge${noPlay ? ' no-play' : ''}">${track.format.toUpperCase()}${noPlayIcon}</span><span class="lib-track-num">${numStr}</span><span class="lib-track-name">${esc(track.title)}${lyricsIcon}</span><span class="lib-track-dur">${durStr}</span>`;
         trackRow.addEventListener('click',e=>{
           e.stopPropagation();
           if (track.canPlay===false) { showToast(t('noPlayInBrowser')); return; }
@@ -2879,7 +2878,7 @@ function updateCenterSelectionCount() {
   const n = si.artists.size + si.albums.size + si.tracks.size;
   const el = document.getElementById('center-selection-count');
   if (el) {
-    el.style.display = n > 0 ? '' : 'none';
+    el.style.display = n > 0 ? 'block' : 'none';
     el.textContent = t('selectedItems').replace('N', n);
   }
 }
@@ -3408,7 +3407,7 @@ function updateLyricsToggleBtn() {
 // v10e: showNoLyricsMessage - 歌詞モードで歌詞がない場合の表示（タイマーで自動移行しない）
 function showNoLyricsMessage() {
   const ld = document.getElementById('lyrics-display');
-  ld.innerHTML = `<div style="font-size:13px;color:var(--text-hint);text-align:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);">${t('noLyricsMsg')}</div>`;
+  ld.innerHTML = `<div class="lyrics-empty-msg">${t('noLyricsMsg')}</div>`;
   ld.style.display = 'block';
   document.getElementById('viz').style.display = 'none';
 }
@@ -3525,7 +3524,7 @@ async function updateNowPlaying() {
 
   // V9: 文字コード切替ボタン表示（v10: lang-switcher下に移動）
   const encSw = document.getElementById('encoding-switcher-outer');
-  if (encSw) encSw.style.display = ''; // v9k: 全フォーマットで表示
+  if (encSw) encSw.style.display = 'block'; // v9k: 全フォーマットで表示（v12.05 段7: 既定の非表示は style.css）
   const _encSel = document.getElementById('enc-select');
   if (_encSel) _encSel.value = state.currentEncoding;
 
@@ -3625,7 +3624,7 @@ async function loadExtraTags(track) {
 function setExtraTag(id, text) {
   const el = document.getElementById(id);
   el.textContent = text;
-  el.style.display = '';
+  el.style.display = 'block';
 }
 
 // v8: 追加タグ解析（TCOM/TCON/TDRC/TYER/COMM/TPOS）

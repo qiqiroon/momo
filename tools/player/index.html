@@ -1988,25 +1988,19 @@ async function onDiffUpdate() {
 }
 
 // v8: フォルダ走査してDBに保存。url付きresultsを返す（V9: LRC収集・新形式対応）
-async function scanAndSaveFolder(dirHandle, rootFolderPath) {
-  const countRef = { n: 0 };
-  const lrcHandles = {}; // V9: lrcパス → handle
-  let entries;
-  try {
-    entries = await collectFilesFromHandle(dirHandle, '', countRef, lrcHandles);
-  } catch(e) {
-    addErrorLog(`フォルダ走査エラー [${rootFolderPath}]: ${e.message||e}`);
-    return [];
-  }
-
+// v12.05 段4: 取り込みの中心部（Chrome 系の経路と、それ以外のブラウザの経路で共通）
+//   以前は同じ処理が2つの経路に丸ごと2回書かれ、片方にだけ直しが入っていた（例：取り込んだ曲の URL を戻す処理）。
+//   取り込みを直すときはここだけを直す。経路ごとの違いは「ファイルの集め方」だけにする。
+//   entries    … 音楽ファイル [{ path, getFile: async () => File }]（path はルートフォルダ名を除いた相対パス）
+//   lrcEntries … 歌詞ファイル [{ path, getFile: async () => File }]
+//   戻り値     … 読み込んだ曲の meta の配列（url・file 付き。呼び出し側で mergeScannedUrls に渡す）
+async function ingestEntries(entries, lrcEntries, rootFolderPath) {
   // V9: LRCファイルをメモリに読み込んでキャッシュ（フォルダパス+ベース名でインデックス）
-  // lrcHandles: { "sub/track.lrc": handle, ... }
-  const lrcTextMap = {}; // "folderPath/baseName" -> lrcText
-  for (const [lrcPath, lrcHandle] of Object.entries(lrcHandles)) {
+  const lrcTextMap = {};
+  for (const lrc of lrcEntries) {
     try {
-      const lrcFile = await lrcHandle.getFile();
-      const text = new Uint8Array(await lrcFile.arrayBuffer());
-      putLrc(lrcTextMap, lrcPath, text);
+      const text = new Uint8Array(await (await lrc.getFile()).arrayBuffer());
+      putLrc(lrcTextMap, lrc.path, text);
     } catch(e) {}
   }
   // state.lrcCache にマージ（session中保持）
@@ -2015,17 +2009,15 @@ async function scanAndSaveFolder(dirHandle, rootFolderPath) {
   const results = [];
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i];
-    // LRCファイルはスキップ（音楽ファイルのみ処理）
-    if (/\.lrc$/i.test(entry.name)) continue;
     try {
-      const file = await entry.handle.getFile();
+      const file = await entry.getFile();
       const meta = await readFileMeta(file, entry.path);
       if (meta) {
         meta.rootFolder = rootFolderPath;
         // V9: LRC対応付け（ファイル名完全一致 or 先頭番号一致）
         const lrcRaw = lookupLrc(lrcTextMap, entry.path);
         if (lrcRaw !== null) {
-          // v11b: 空ファイル（0バイト）= 無効化フラグ
+          // v11b: 空ファイル（0バイト）= 歌詞なしの印
           if (lrcRaw.length === 0) {
             meta.hasLyrics = false;
             meta.lyricsDisabled = true;
@@ -2075,6 +2067,24 @@ async function scanAndSaveFolder(dirHandle, rootFolderPath) {
     })();
   }
   return results;
+}
+
+// Chrome 系の経路：登録フォルダ（directoryHandle）から集めて ingestEntries に渡す
+async function scanAndSaveFolder(dirHandle, rootFolderPath) {
+  const countRef = { n: 0 };
+  const lrcHandles = {}; // V9: lrcパス → handle
+  let entries;
+  try {
+    entries = await collectFilesFromHandle(dirHandle, '', countRef, lrcHandles);
+  } catch(e) {
+    addErrorLog(`フォルダ走査エラー [${rootFolderPath}]: ${e.message||e}`);
+    return [];
+  }
+  return ingestEntries(
+    entries.map(e => ({ path: e.path, getFile: () => e.handle.getFile() })),
+    Object.entries(lrcHandles).map(([path, h]) => ({ path, getFile: () => h.getFile() })),
+    rootFolderPath
+  );
 }
 
 // v8: scanAndSaveFolderのurl/fileをstate.allFilesにマージ（reloadLibrary後に呼ぶ）
@@ -3769,65 +3779,18 @@ folderInput.addEventListener('change', async e => {
   }
 
   const wasEmpty = state.allFiles.length === 0;  // v12.05 段3: 空のライブラリへの追加か
-  // V9: LRCファイルをメモリに読み込んでキャッシュ
-  const lrcTextMap = {};
-  for (const lrcFile of lrcFiles) {
-    try {
-      const text = new Uint8Array(await lrcFile.arrayBuffer());
-      const relPath = lrcFile.webkitRelativePath || lrcFile.name;
-      putLrc(lrcTextMap, relPath.split('/').slice(1).join('/'), text); // トップフォルダ名を除く
-    } catch(e) {}
-  }
-  Object.assign(state.lrcCache, lrcTextMap);
-
-  loadStatus.textContent = `タグ情報を読み込み中…`;
-  const BATCH = 20;
-  const results = [];
-  for (let i = 0; i < audioFiles.length; i += BATCH) {
-    const batch = audioFiles.slice(i, i+BATCH);
-    const parsed = await Promise.allSettled(batch.map(f => readFileMeta(f, f.webkitRelativePath.replace(/^[^/]+\//,''))));
-    parsed.forEach((r, ri) => {
-      if(r.status==='fulfilled'&&r.value) {
-        const meta = r.value;
-        meta.rootFolder = folderPath;
-        // V9: LRC対応付け
-        const lrcRawWk = lookupLrc(lrcTextMap, (audioFiles[i+ri].webkitRelativePath||'').split('/').slice(1).join('/'));
-        if (lrcRawWk !== null) {
-          // v11b: 空ファイル（0バイト）= 無効化フラグ
-          if (lrcRawWk.length === 0) {
-            meta.hasLyrics = false;
-            meta.lyricsDisabled = true;
-            delete state.lrcFileMap[meta.cacheKey];
-            if (meta.fromCache) saveToCache(meta);
-          } else {
-            meta.hasLyrics = true;
-            meta.lyricsDisabled = false;
-            state.lrcFileMap[meta.cacheKey] = lrcRawWk;
-            if (meta.fromCache) saveToCache(meta);
-          }
-        } else if (meta.fromCache && meta.hasLyrics) {
-          meta.hasLyrics = false;
-          meta.lyricsDisabled = false;
-          delete state.lrcFileMap[meta.cacheKey];
-          saveToCache(meta);
-        }
-        results.push(meta);
-      }
-    });
-    loadStatus.textContent = `タグ情報を読み込み中… ${Math.min(i+BATCH, audioFiles.length)}/${audioFiles.length}件`;
-    await new Promise(r => setTimeout(r, 0));
-  }
-  unifyFolderMeta(results);
+  // v12.05 段4: 取り込みは ingestEntries（Chrome 系の経路と共通）。ここでは集めるだけ
+  const relOf = f => (f.webkitRelativePath || f.name).split('/').slice(1).join('/'); // トップフォルダ名を除く
+  const results = await ingestEntries(
+    audioFiles.map(f => ({ path: relOf(f), getFile: async () => f })),
+    lrcFiles.map(f => ({ path: relOf(f), getFile: async () => f })),
+    folderPath
+  );
   state.rootFolders.push({ folderPath, displayName: topFolderName, directoryHandle: null, registeredAt: Date.now(), lastUpdatedAt: Date.now() });
   await saveRootFolders(state.rootFolders);
-  const newFiles = results.filter(f => !f.fromCache);
-  if (db && newFiles.length > 0) {
-    for (let i = 0; i < newFiles.length; i += BATCH) {
-      await Promise.allSettled(newFiles.slice(i, i+BATCH).map(saveToCache));
-      await new Promise(r => setTimeout(r, 0));
-    }
-  }
   await reloadLibrary();
+  // v12.05 段4: 取り込んだ曲の url/file を戻す（以前はこの経路にだけ無く、取り込んだ曲を再生できなかった）
+  mergeScannedUrls(results);
   if (wasEmpty) selectAllAndPlay();
   loadStatus.textContent = `${results.length}件読み込み完了`;
   setTimeout(() => { loadStatus.textContent = ''; }, 3000);

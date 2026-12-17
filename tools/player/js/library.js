@@ -88,7 +88,6 @@ function renderFolderTreeV8() {
       } else {
         state.selectedFolders.add(rootPath);
       }
-      state.selectedFolder = state.selectedFolders.size > 0 ? [...state.selectedFolders][0] : null;
       updateFolderHighlights();
       rebuildLibrary();
       updateSelectionCounts();
@@ -158,7 +157,6 @@ function renderSubTree(node, container, depth, rootKey) {
       } else {
         state.selectedFolders.add(path);
       }
-      state.selectedFolder = state.selectedFolders.size > 0 ? [...state.selectedFolders][0] : null;
       updateFolderHighlights();
       rebuildLibrary();
       updateSelectionCounts();
@@ -198,43 +196,6 @@ function updateFolderHighlights() {
   });
 }
 
-// v8: 複数フォルダ選択トグル
-function selectFolder(path, rowEl) {
-  if (path === '__ROOT__') {
-    // ルートノードは「全選択クリア」
-    state.selectedFolders.clear();
-    state.selectedFolder = null;
-    updateFolderHighlights();
-    rebuildLibrary();
-    updateSelectionCounts();
-    return;
-  }
-  // サブフォルダクリック時、親が選択済みならトースト
-  let parentSelected = false;
-  state.selectedFolders.forEach(sel => {
-    if (path.startsWith(sel + '/')) parentSelected = true;
-  });
-  if (parentSelected) {
-    showToast(t('alreadySelected'));
-    return;
-  }
-  // ON/OFFトグル
-  if (state.selectedFolders.has(path)) {
-    state.selectedFolders.delete(path);
-  } else {
-    // このフォルダの配下の選択を削除してから追加
-    state.selectedFolders.forEach(sel => {
-      if (sel.startsWith(path + '/')) state.selectedFolders.delete(sel);
-    });
-    state.selectedFolders.add(path);
-  }
-  // selectedFolder も更新（互換用）
-  state.selectedFolder = state.selectedFolders.size > 0 ? [...state.selectedFolders][0] : null;
-  updateFolderHighlights();
-  rebuildLibrary();
-  updateSelectionCounts();
-}
-
 // ===== LIBRARY =====
 function getFilesForFolder() {
   // selectedFolders空 → 何も選択されていない → 空（自動全選択しない）
@@ -249,11 +210,21 @@ function getFilesForFolder() {
     return match;
   });
 }
-function getLibraryArtistKey(tracks) {
-  for (const t of tracks) { if (t.albumArtist) return t.albumArtist; }
+// アルバムのアーティスト。key は選択・プレイリストの保存に使う内部のキーで、言語によらず同じ（アーティストが混ざるときは「先頭 他」。
+// 保存済みのプレイリストと合わせるため、この形は変えない）。画面に出す名前は libraryArtistLabel() で言語に合わせる。
+//   戻り値 { key, multiFirst }  multiFirst … アーティストが混ざるときの先頭のアーティスト（混ざらなければ null）
+function getLibraryArtistInfo(tracks) {
+  for (const t of tracks) { if (t.albumArtist) return { key: t.albumArtist, multiFirst: null }; }
   const artists=[...new Set(tracks.map(t=>t.artist||'Unknown Artist'))];
-  if (artists.length===1) return artists[0];
-  return artists[0]+' 他';
+  if (artists.length===1) return { key: artists[0], multiFirst: null };
+  return { key: artists[0]+' 他', multiFirst: artists[0] };
+}
+function getLibraryArtistKey(tracks) { return getLibraryArtistInfo(tracks).key; }
+// v12.05: ライブラリの曲名の後ろに付ける歌詞の印（オレンジ＝歌詞あり、灰色＝空の .lrc で歌詞なし）。印を付ける所はすべてこれを使う
+function lyricsIconHtml(track) {
+  if (track.hasLyrics) return `<span class="lib-lyrics-icon" title="${t('hasLyricsTitle')}">♪</span>`;
+  if (track.lyricsDisabled) return `<span class="lib-lyrics-disabled-icon" title="${t('lyricsDisabledTitle')}">♪</span>`;
+  return '';
 }
 
 // v7: 同名アルバムを別フォルダで区別するため folderPath を複合キーに含める
@@ -284,9 +255,12 @@ function rebuildLibrary() {
     byAlbumKey[ak].push(f);
   });
   const byArtist={};
+  const multiFirstOf={};  // v12.05: アーティストのキー → 混ざるときの先頭のアーティスト（表示名を言語に合わせるため）
   Object.entries(byAlbumKey).forEach(([albumKey,tracks])=>{
     const displayAlbum = tracks[0].album || 'Unknown Album';
-    const ak=getLibraryArtistKey(tracks);
+    const info=getLibraryArtistInfo(tracks);
+    const ak=info.key;
+    if (info.multiFirst) multiFirstOf[ak]=info.multiFirst;
     if(!byArtist[ak]) byArtist[ak]={};
     // 表示上は同名アルバムを許容。内部キーで区別。
     if(!byArtist[ak][albumKey]) byArtist[ak][albumKey]={ displayName: displayAlbum, tracks: [] };
@@ -340,7 +314,9 @@ function rebuildLibrary() {
     const totalTracks=sortedAlbumKeys.reduce((s,ak)=>s+albums[ak].tracks.length,0);
     const artistRow=document.createElement('div'); artistRow.className='lib-artist-row'; artistRow.dataset.artistKey=artistKey;
     const artistToggle=document.createElement('span'); artistToggle.className='lib-artist-toggle'; artistToggle.textContent='▶'; artistRow.appendChild(artistToggle);
-    const artistNameEl=document.createElement('span'); artistNameEl.className='lib-artist-name'; artistNameEl.textContent=artistKey; artistRow.appendChild(artistNameEl);
+    const artistNameEl=document.createElement('span'); artistNameEl.className='lib-artist-name'; artistRow.appendChild(artistNameEl);
+    if (multiFirstOf[artistKey]) { artistRow.dataset.multiFirst=multiFirstOf[artistKey]; artistNameEl.textContent=libraryArtistLabel(multiFirstOf[artistKey]); }
+    else artistNameEl.textContent=artistKey;
     const artistCount=document.createElement('span'); artistCount.className='lib-artist-count'; artistCount.textContent=totalTracks; artistRow.appendChild(artistCount);
     const artistBody=document.createElement('div'); artistBody.className='lib-artist-body';
     artistToggle.addEventListener('click',e=>{e.stopPropagation();artistBody.classList.toggle('open');artistToggle.classList.toggle('open');});
@@ -372,11 +348,7 @@ function rebuildLibrary() {
         const durStr=track.duration>0?fmtDur(track.duration):'—';
         // V9: 再生非対応バッジ・歌詞アイコン
         const noPlay = track.canPlay===false;
-        const lyricsIcon = track.hasLyrics
-          ? `<span class="lib-lyrics-icon" title="${t('hasLyricsTitle')}">♪</span>`
-          : track.lyricsDisabled
-            ? `<span class="lib-lyrics-disabled-icon" title="${t('lyricsDisabledTitle')}">♪</span>`  // v11.02: BUG-C ♩→♪グレー
-            : '';
+        const lyricsIcon = lyricsIconHtml(track);
         const noPlayIcon = noPlay ? '<span class="lib-no-play-icon" title="' + t('noPlayInBrowser') + '">🚫</span>' : '';
         trackRow.innerHTML=`<span class="fmt-badge${noPlay ? ' no-play' : ''}">${track.format.toUpperCase()}${noPlayIcon}</span><span class="lib-track-num">${numStr}</span><span class="lib-track-name">${esc(track.title)}${lyricsIcon}</span><span class="lib-track-dur">${durStr}</span>`;
         trackRow.addEventListener('click',e=>{

@@ -61,6 +61,9 @@ async function playTrackAt(idx, { autoplay = true } = {}) {
   if (seq !== _playSeq) return false;
   if (!url) {
     addErrorLog(tf('errNoUrl', {path: track.path}));
+    // v12.05: フォルダを読む手段が無い（Chrome / Edge 以外で起動し直したなど）ときは、追加し直す案内を出す
+    const rootEntry = findRootEntry(track);
+    if (!rootEntry || !rootEntry.directoryHandle) showToast(t('reAddFolder'), 6000);
     audio.removeAttribute('src');
     audio.load();
     state.isPlaying = false;

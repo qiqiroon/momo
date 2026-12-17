@@ -81,6 +81,8 @@ const I18N = {
     errPlayback: '再生エラー [{path}]: {msg}',
     errFileResolve: 'ファイル解決エラー [{path}]: {msg}',
     lrcMissing: '歌詞ファイルが見つかりません。「♪ 歌詞スキャン」で歌詞の印を更新してください。',
+    variousSuffix: ' 他',
+    reAddFolder: 'このフォルダの曲は、ページを開き直すと読めません（Chrome / Edge 以外のブラウザ）。「ライブラリ管理」でフォルダを削除してから、追加し直してください。',
     searching: '検索中…',
     searchingN: '検索中… {n}件',
     searchZero: '0件',
@@ -179,6 +181,8 @@ const I18N = {
     errPlayback: 'Playback error [{path}]: {msg}',
     errFileResolve: 'File resolve error [{path}]: {msg}',
     lrcMissing: 'Lyrics file not found. Use \'♪ Scan Lyrics\' to refresh the lyrics marks.',
+    variousSuffix: ' & others',
+    reAddFolder: 'Songs in this folder cannot be read after the page is reopened (browsers other than Chrome / Edge). Delete the folder in \'Library Management\', then add it again.',
     searching: 'Searching…',
     searchingN: 'Searching… {n}',
     searchZero: '0 hits',
@@ -276,6 +280,8 @@ const I18N = {
     errPlayback: '播放错误 [{path}]: {msg}',
     errFileResolve: '文件解析错误 [{path}]: {msg}',
     lrcMissing: '找不到歌词文件。请用「♪ 歌词扫描」更新歌词标记。',
+    variousSuffix: ' 等',
+    reAddFolder: '重新打开页面后无法读取此文件夹中的歌曲（Chrome / Edge 以外的浏览器）。请在「音乐库管理」中删除该文件夹后重新添加。',
     searching: '搜索中…',
     searchingN: '搜索中… {n} 条',
     searchZero: '0 条',
@@ -349,6 +355,11 @@ function catSpeak(key) {
   }
   return vocab[Math.floor(Math.random() * vocab.length)];
 }
+// v12.05: アーティストが混ざるアルバムの表示名（「先頭 他」）。データの名前に付けるので、CAT でも猫の言葉にせず、直前の言語で出す
+function libraryArtistLabel(first) {
+  const lang = currentLang === 'cat' ? catBase : currentLang;
+  return first + ((I18N[lang] && I18N[lang].variousSuffix) || I18N.ja.variousSuffix);
+}
 function applyLang() {
   const _langSel = document.getElementById('lang-select');
   if (_langSel) _langSel.value = langMode;
@@ -420,6 +431,11 @@ function applyLang() {
   if (el('sleep-set-btn')) el('sleep-set-btn').textContent = t('sleepSet');
   if (el('sleep-cancel-btn')) el('sleep-cancel-btn').textContent = t('sleepCancel');
   // SEO 説明フッター
+  // v12.05: ライブラリの「先頭 他」を言語に合わせて書き直す（選択のキーは変えない）
+  document.querySelectorAll('.lib-artist-row[data-multi-first]').forEach(row => {
+    const nameEl = row.querySelector('.lib-artist-name');
+    if (nameEl) nameEl.textContent = libraryArtistLabel(row.dataset.multiFirst);
+  });
   if (window.MomoAbout) MomoAbout.apply(currentLang);  // 説明欄（lib/momo-about.js）
 }
 // v12.01: 言語切替ハンドラ（<select onchange> から呼ばれる）

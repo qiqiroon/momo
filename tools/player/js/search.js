@@ -158,7 +158,6 @@ function reapplySearch() {
 document.getElementById('btn-clear-selection').addEventListener('click', () => {
   // 左ペイン：フォルダ選択を全解除
   state.selectedFolders = new Set();
-  state.selectedFolder = null;
   updateFolderHighlights();
   updateSelectionCounts();
   // 中央ペイン：ライブラリ選択を全解除

@@ -545,15 +545,6 @@ async function reloadLibrary() {
     hasLyrics: r.hasLyrics || false,
     lyricsDisabled: r.lyricsDisabled || false,
   }));
-  // rootFolderName: 登録フォルダが1件なら名前、複数なら件数表示
-  if (state.rootFolders.length === 1) {
-    state.rootFolderName = state.rootFolders[0].displayName;
-  } else if (state.rootFolders.length > 1) {
-    state.rootFolderName = `${state.rootFolders[0].displayName} ほか${state.rootFolders.length-1}件`;
-  } else {
-    state.rootFolderName = '';
-  }
-  state.selectedFolder = null;
   // V9c: rootFolderが空のレコードをstate.rootFoldersから補完する
   // （v8sからのDB移行時やreadFileMetaの旧バグにより空になったレコードを救済）
   if (state.rootFolders.length === 1) {

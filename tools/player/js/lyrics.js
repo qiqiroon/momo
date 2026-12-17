@@ -62,6 +62,9 @@ function decodeLRC(rawBytes) {
   const mode = state.currentEncoding || 'auto';
   if (mode === 'sjis') {
     try { const s=new TextDecoder('shift_jis').decode(rawBytes); if(s&&!s.includes('\uFFFD')) return s; } catch(e) {}
+  } else if (mode === 'big5') {
+    // v12.05: Big5 を選んだら Big5 で読む（以前は「自動」と同じ読み方になっていた）
+    try { return new TextDecoder('big5').decode(rawBytes); } catch(e) {}
   } else if (mode === 'unicode') {
     try { return new TextDecoder('utf-8',{fatal:true}).decode(rawBytes); } catch(e) {}
     try { return new TextDecoder('utf-8').decode(rawBytes); } catch(e) {}
@@ -321,4 +324,6 @@ function onEncChange(enc) {
       loadExtraTags(track);
     })();
   }
+  // v12.05: 表示中の歌詞も、選んだ文字コードで読み直す（以前はタグだけ読み直していた）
+  if (track.hasLyrics) initLyricsForTrack(track);
 }

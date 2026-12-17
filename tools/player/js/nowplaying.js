@@ -26,8 +26,7 @@ async function startTitleBgReanalysis(tracksToReanalyze) {
             if (row) {
               const nameEl = row.querySelector('.lib-track-name');
               if (nameEl) {
-                const lyricsIcon = track.hasLyrics ? `<span id="lyrics-icon-badge" title="${t('hasLyricsTitle')}">♪</span>` : '';
-                nameEl.innerHTML = esc(newTitle) + lyricsIcon;
+                nameEl.innerHTML = esc(newTitle) + lyricsIconHtml(track);  // v12.05: ライブラリと同じ印
               }
             }
             // DB更新

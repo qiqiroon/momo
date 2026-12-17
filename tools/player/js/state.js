@@ -4,12 +4,10 @@
 
 // ===== STATE =====
 const state = {
-  allFiles: [], folderTree: null, selectedFolder: null,
+  allFiles: [],
   formatFilter: { mp3: true, flac: true, wav: true },
   playlist: [], currentIndex: -1,
   isPlaying: false, isShuffle: false, isRepeat: false,
-  selectedScope: null,
-  rootFolderName: '',
   // v8
   rootFolders: [],           // RootFolder[]
   selectedFolders: new Set(), // 直接選択フォルダパス

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>AIの進歩とアプリ作り — MOMO Logue</title>
+
+<!-- ============================================================
+  MOMO Logue — Entry 008
+  タイトル: AIの進歩とアプリ作り / AI's Progress and Making Apps / AI的进步与做应用
+  日付: 2026-12-17
+  バージョン: v1.00
+  注釈方式: AI ファクトチェック型（既定。注釈ルール仕様書 v1.08 §3.4 参照）
+  ファクトチェック: Claude (Anthropic, Opus 5.5)
+  変更履歴:
+    v1.00 - 初版。本文12段落と絵3枚（2026年7月と12月の鹿の札、猫の猪鹿蝶）、AIファクトチェック型の注釈3箇所を4言語（ja/en/zh/cat）で実装
+  ============================================================ -->
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-46 -50 92 80'%3E%3Crect x='-46' y='-50' width='92' height='80' rx='8' fill='%23000000'/%3E%3Cg transform='rotate(-12,-12,8.3)'%3E%3Cpath d='M-21.6,-14.94 L-14.549,-35.916 Q-12,-43.5 -9.451,-35.916 L-2.4,-14.94 Z' fill='%23c2410c'/%3E%3C/g%3E%3Cg transform='rotate(12,12,8.3)'%3E%3Cpath d='M2.4,-14.94 L9.451,-35.916 Q12,-43.5 14.549,-35.916 L21.6,-14.94 Z' fill='%23c2410c'/%3E%3C/g%3E%3Cellipse cx='0' cy='1.3' rx='34' ry='26' fill='%23c2410c'/%3E%3Cline x1='-14' y1='1.00' x2='-33.68' y2='-2.28' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-14' y1='6.0' x2='-33.44' y2='6.0' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-14' y1='10.59' x2='-29.58' y2='14.26' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-33.68' y1='-2.28' x2='-38' y2='-3' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-33.44' y1='6.0' x2='-40' y2='6' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-29.58' y1='14.26' x2='-37' y2='16' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='14' y1='1.00' x2='33.68' y2='-2.28' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='14' y1='6.0' x2='33.44' y2='6.0' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='14' y1='10.59' x2='29.58' y2='14.26' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='33.68' y1='-2.28' x2='38' y2='-3' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='33.44' y1='6.0' x2='40' y2='6' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='29.58' y1='14.26' x2='37' y2='16' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cellipse cx='-12' cy='-3.7' rx='4.2' ry='5.6' fill='%231a0800'/%3E%3Cellipse cx='12' cy='-3.7' rx='4.2' ry='5.6' fill='%231a0800'/%3E%3Cellipse cx='-12' cy='-3.7' rx='2.4' ry='3.5' fill='%23000'/%3E%3Cellipse cx='12' cy='-3.7' rx='2.4' ry='3.5' fill='%23000'/%3E%3Ccircle cx='-10.5' cy='-5.2' r='1.0' fill='%23c2410c'/%3E%3Ccircle cx='13.5' cy='-5.2' r='1.0' fill='%23c2410c'/%3E%3Cpath d='M0,6.3 C-0.8,4.8 -3.5,4.8 -3.5,7.3 C-3.5,9.3 0,11.3 0,11.3 C0,11.3 3.5,9.3 3.5,7.3 C3.5,4.8 0.8,4.8 0,6.3 Z' fill='%23000'/%3E%3Cline x1='0' y1='11.3' x2='0' y2='13.3' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M0,13.3 Q-5,17.3 -8,15.3' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M0,13.3 Q5,17.3 8,15.3' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --orange: #c2410c;
+    --orange-light: #ea580c;
+    --text: #e5e5e5;
+    --text-muted: #737373;
+    --border: #2a2a2a;
+    --border-strong: #444;
+    --bg-selected: rgba(194,65,12,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #lang-switcher { position: fixed; top: 8px; right: 12px; z-index: 200; }
+  #lang-select {
+    background: var(--surface2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    outline: none;
+  }
+  #lang-select:focus { border-color: var(--orange); }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    padding: 0 24px;
+  }
+
+  .site-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 52px 0 40px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .site-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+
+  .site-logo:hover { color: var(--text); }
+  .site-logo span { color: var(--orange-light); }
+  .site-logo-sep { color: var(--border-strong); font-size: 0.9rem; }
+
+  article {
+    animation: fadeUp 0.7s ease 0.15s both;
+    margin-bottom: 56px;
+  }
+
+  .entry-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .entry-num { font-size: 0.7rem; color: var(--orange); letter-spacing: 0.1em; }
+  .entry-date { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.05em; }
+
+  .entry-title {
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+    margin-bottom: 32px;
+    color: #fff;
+  }
+
+  .entry-body { font-size: 1rem; line-height: 2; color: var(--text); letter-spacing: 0.04em; }
+  .entry-body p { margin-bottom: 1.6em; }
+  .entry-body p:last-child { margin-bottom: 0; }
+
+  .entry-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 0 40px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.7s ease 0.3s both;
+  }
+
+  .nav-link {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    transition: color 0.2s;
+  }
+  .nav-link:hover { color: var(--text); }
+
+  footer {
+    margin-top: auto;
+    padding: 24px 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    border-top: 1px solid var(--border);
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 脚注リンク（本文中の番号） */
+  .fn-ref {
+    color: var(--orange);
+    text-decoration: none;
+    font-size: 0.7em;
+    vertical-align: super;
+    line-height: 0;
+    padding: 0 2px;
+    transition: color 0.2s;
+  }
+  .fn-ref:hover { color: var(--orange-light); }
+
+  /* 脚注セクション */
+  .footnotes {
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    line-height: 1.85;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+  .footnotes-title {
+    font-size: 0.7rem;
+    color: var(--orange);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .footnotes-disclaimer {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    line-height: 1.7;
+    opacity: 0.75;
+    letter-spacing: 0.02em;
+  }
+  .footnotes ol {
+    list-style: none;
+    padding-left: 0;
+    counter-reset: fn;
+  }
+  .footnotes li {
+    margin-bottom: 1.4em;
+    padding-left: 32px;
+    position: relative;
+  }
+  .footnotes li::before {
+    content: counter(fn);
+    counter-increment: fn;
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--orange);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .footnotes li:target { color: var(--text); }
+  .footnotes li:target::before { color: var(--orange-light); }
+  .fn-back {
+    color: var(--text-muted);
+    text-decoration: none;
+    margin-left: 6px;
+    font-size: 0.85em;
+    transition: color 0.2s;
+  }
+  .fn-back:hover { color: var(--orange); }
+
+  /* 本文中の絵 */
+  .entry-figure { margin: 0 0 1.6em; text-align: center; }
+  .entry-figure img { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 6px; }
+  .entry-figure.card img { width: 220px; }
+  .entry-figure figcaption { margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.03em; line-height: 1.6; }
+  .footnotes .fn-head { color: var(--text); font-weight: 500; }
+
+  html { scroll-behavior: smooth; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+<script src="/momo/lib/momo-lang/momo-lang.js"></script>
+<script src="/momo/lib/momo-analytics.js" defer></script>
+</head>
+<body>
+
+<div id="lang-switcher">
+  <select id="lang-select" class="lang-select" onchange="onLangChange(this.value)">
+    <option value="auto">Auto</option>
+    <option value="ja">日本語</option>
+    <option value="en">EN</option>
+    <option value="zh">中文</option>
+    <option value="cat">CAT</option>
+  </select>
+</div>
+
+<div class="container">
+  <div class="site-header">
+    <a class="site-logo" href="../../../">MOMO <span>Works</span></a>
+    <span class="site-logo-sep">/</span>
+    <a class="site-logo" href="../../">MOMO <span>Logue</span></a>
+  </div>
+
+  <article>
+    <div class="entry-meta">
+      <span class="entry-num">008</span>
+      <span class="entry-date">2026-12-17</span>
+    </div>
+    <h1 class="entry-title" id="entry-title">AIの進歩とアプリ作り</h1>
+    <div class="entry-body" id="entry-body"></div>
+    <section class="footnotes" id="footnotes">
+      <div class="footnotes-title" id="footnotes-title">Notes — Fact-checked by Claude</div>
+      <div class="footnotes-disclaimer" id="footnotes-disclaimer"></div>
+      <ol id="footnotes-list"></ol>
+    </section>
+  </article>
+
+  <nav class="entry-nav">
+    <a class="nav-link" href="../../" id="nav-back">← Logue</a>
+    <span></span>
+  </nav>
+</div>
+
+<footer id="footer-text">&copy; MOMO Works</footer>
+
+<script>
+const FIG = {
+  deer07: (cap) => `<figure class="entry-figure card"><img src="./deer-2026-07.webp" width="440" height="700" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`,
+  deer12: (cap) => `<figure class="entry-figure card"><img src="./deer-2026-12.webp" width="474" height="700" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`,
+  cats:   (cap) => `<figure class="entry-figure"><img src="./cat-inoshikacho.webp" width="1000" height="548" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`,
+};
+
+const CONTENT = {
+  ja: {
+    title: 'AIの進歩とアプリ作り',
+    notesTitle: 'Notes — Fact-checked by Claude',
+    notesDisclaimer: '本注釈は、本文の事実関係と意見の妥当性を確かめる目的で Claude（Anthropic 社、Opus 5.5）が生成・確認した記述である。',
+    body: `
+      <p>2026年の7月ごろ、花札のアプリを作るときに、札の絵をAIに描かせてみた。出てきた鹿の札が、これだ。友達に見せたら大笑いされた。結局、AIに描かせるのはあきらめて、札は手で描いた。</p>
+      ${FIG.deer07('2026年7月ごろにAIが描いた鹿の札')}
+      <p>12月になって、久しぶりに同じ鹿の札をAIに描かせてみた。</p>
+      ${FIG.deer12('2026年12月にAIが描いた鹿の札')}
+      <p>あっさり出来上がった。ついでに、猫を題材にした猪鹿蝶も頼んでみた。</p>
+      ${FIG.cats('猫の猪鹿蝶')}
+      <p>真ん中は、鹿の体に猫の顔が乗っている。</p>
+      <p>半年もたたないうちに、AIはここまで進んだ<a class="fn-ref" href="#fn1" id="ref1">[1]</a>。そのことに驚いた。</p>
+      <p>同時に、少し怖くもなった。今せっせと作っているアプリも、半年後にはすっかり陳腐化しているかもしれない。いずれは、欲しいアプリをAIに頼めば、その場で作ってくれるようになるのだろう<a class="fn-ref" href="#fn2" id="ref2">[2]</a>。そうなれば、私が時間をかけて作ったアプリは、わざわざ使う理由がなくなる。今やっていることに、どれほどの意味があるのだろう。</p>
+      <p>AIが人の知恵を追い越す日、シンギュラリティ<a class="fn-ref" href="#fn3" id="ref3">[3]</a>という言葉を、以前は遠い話として聞いていた。今は、近い未来の話だと思っている。自分が作ってきたものが、まるごと要らなくなるかもしれない怖さがある。一方で、その先で何ができるようになるのか、見てみたい気持ちもある。正直なところ、両方ある。</p>
+      <p>まあ、もともと趣味でやっていることなので、あまり難しく考えなくてもいいのかもしれない。</p>
+      <p>これからも、自分が使ってみたいもの、ちょっと面白いと思ったもの、誰かの役に立ちそうなものを作っていきたい。これからは、どう作るかよりも、何を作りたいかのほうが大事になる気がする。興味の幅を広げて、アイデアを磨いていきたい。</p>
+      <p>今のAIで難しいことを、無理に頑張って実現する必要もない。うまくいかなければ、しばらくアイデアを温めておけばいい。あの鹿の札のように、そのうちあっさりできるようになっているかもしれない。</p>
+      <p>以前あきらめたことができるようになり、できることが増えると、また新しいことを思いつく。その繰り返しを楽しむのも悪くない。</p>
+      <p>できることが次々と増えていき、そう遠くないうちにシンギュラリティを迎える。その時代に立ち会えるのは、なかなか幸運なことだと思う。作ったものと、そのとき感じたことを、ここに置いていく。</p>
+    `,
+    notes: [
+      `<span id="fn1"><span class="fn-head">「半年もたたないうちに、AIはここまで進んだ」── おおむね妥当。</span>2026年の8〜9月には、xAI・Microsoft・OpenAI が画像を作るAIの新版を相次いで出しており、書き手の体験はこの流れと食い違わない。ただし、比べているのは書き手が頼んだ2回の結果である。<a class="fn-back" href="#ref1">↩</a></span>`,
+      `<span id="fn2"><span class="fn-head">「欲しいアプリをAIに頼めば、その場で作ってくれるようになる」── 一部はすでに起きている。</span>画面1枚で済む小さなアプリなら、対話の中でAIが作ってその場で動かせるところまで来ている。手直しを重ねて育てるアプリには、まだ人の手間がかかる。陳腐化は小さなアプリから進むと考えるのが自然で、見立てとして無理はない。<a class="fn-back" href="#ref2">↩</a></span>`,
+      `<span id="fn3"><span class="fn-head">シンギュラリティは「近い未来の話」── 説が分かれていて、定まっていない。</span>この言葉を広めた一人であるレイ・カーツワイルは、シンギュラリティを2045年ごろと予測してきた。最近は、2026年7月にAIの手を借りて約90年来の数学の難問（ヤコビアン予想）に反例が見つかるなど、AIが未解決問題を解く例が続き、到来が早まっていると見る向きもある。一方で、今の技術の延長では届かない、そもそも来るとは言えないとする反論もあり、見方は定まっていない。書き手の「近い未来」は、早まっていると見る側に近い。<a class="fn-back" href="#ref3">↩</a></span>`,
+    ],
+  },
+  en: {
+    title: "AI's Progress and Making Apps",
+    notesTitle: 'Notes — Fact-checked by Claude',
+    notesDisclaimer: 'These notes were generated and verified by Claude (Anthropic, Opus 5.5) to check the factual statements and the reasonableness of the opinions in the main text.',
+    body: `
+      <p>Around July 2026, while making a hanafuda app, I had AI draw the card art. This is the deer card it came up with. When I showed it to a friend, they burst out laughing. In the end I gave up on having AI draw them, and drew the cards by hand.</p>
+      ${FIG.deer07('Deer card drawn by AI, around July 2026')}
+      <p>In December, for the first time in a while, I had AI draw the same deer card.</p>
+      ${FIG.deer12('Deer card drawn by AI, December 2026')}
+      <p>It came out without any fuss. While I was at it, I also asked for an Inoshikachō set with cats as the theme.</p>
+      ${FIG.cats('Inoshikachō, cat edition')}
+      <p>In the middle one, a cat's face sits on a deer's body.</p>
+      <p>In less than half a year, AI had come this far<a class="fn-ref" href="#fn1" id="ref1">[1]</a>. That is what surprised me.</p>
+      <p>At the same time, it scared me a little. The apps I'm busily making now may be thoroughly obsolete in half a year. Someday, I suppose, you'll ask AI for the app you want and it will make it on the spot<a class="fn-ref" href="#fn2" id="ref2">[2]</a>. Then there will be no reason to bother using the apps I spent time making. How much meaning is there in what I'm doing now?</p>
+      <p>The day AI surpasses human intelligence — I used to hear the word "singularity"<a class="fn-ref" href="#fn3" id="ref3">[3]</a> as talk of a distant future. Now I think of it as the near future. There is the fear that everything I've made may become unnecessary. At the same time, I want to see what becomes possible beyond it. Honestly, I feel both.</p>
+      <p>Well, this is a hobby to begin with, so maybe there's no need to think too hard about it.</p>
+      <p>I want to keep making things I'd like to use myself, things I find a little interesting, things that might be useful to someone. From here on, I suspect what to make will matter more than how to make it. I want to broaden my interests and refine my ideas.</p>
+      <p>There's no need to force through what today's AI finds difficult. If it doesn't work out, I can let the idea sit for a while. Like that deer card, it may become easy before long.</p>
+      <p>Once something I gave up on becomes possible, and what I can do grows, I think of something new again. Enjoying that cycle isn't bad.</p>
+      <p>What we can do keeps growing, and before long we will reach the singularity. I think I'm rather lucky to be present for that era. I'll leave here the things I make and what I felt at the time.</p>
+    `,
+    notes: [
+      `<span id="fn1"><span class="fn-head">"In less than half a year, AI had come this far" — broadly reasonable.</span> In August and September 2026, xAI, Microsoft, and OpenAI released new versions of their image-generation AI one after another, and the author's experience does not contradict this trend. Note, however, that the comparison is between two results the author requested.<a class="fn-back" href="#ref1">↩</a></span>`,
+      `<span id="fn2"><span class="fn-head">"Ask AI for the app you want and it will make it on the spot" — already partly happening.</span> Small single-screen apps can now be built by AI within a conversation and run on the spot. Apps grown through repeated revision still take human effort. It is natural to expect obsolescence to reach small apps first, and the author's assessment is not unreasonable.<a class="fn-back" href="#ref2">↩</a></span>`,
+      `<span id="fn3"><span class="fn-head">The singularity as "the near future" — views are divided and unsettled.</span> Ray Kurzweil, one of those who popularized the term, has long predicted the singularity for around 2045. Recently, as AI keeps solving open problems — in July 2026, for example, a counterexample to a roughly 90-year-old mathematical problem (the Jacobian conjecture) was found with AI's help — some see its arrival coming sooner. Others argue that extending current technology will not get there, or that it cannot be said to come at all, and views remain unsettled. The author's "near future" is closer to the side that sees it coming sooner.<a class="fn-back" href="#ref3">↩</a></span>`,
+    ],
+  },
+  zh: {
+    title: 'AI的进步与做应用',
+    notesTitle: 'Notes — Fact-checked by Claude',
+    notesDisclaimer: '本注释由 Claude（Anthropic 公司，Opus 5.5）生成并核实，用以检验正文中的事实陈述与观点是否妥当。',
+    body: `
+      <p>2026年7月前后，做花札应用的时候，我让AI画牌面。它画出来的鹿牌，就是这张。拿给朋友看，朋友大笑不止。结果我放弃了让AI画，牌是自己手绘的。</p>
+      ${FIG.deer07('2026年7月前后AI画的鹿牌')}
+      <p>到了12月，隔了很久，我又让AI画同一张鹿牌。</p>
+      ${FIG.deer12('2026年12月AI画的鹿牌')}
+      <p>轻轻松松就画好了。顺便，我还请它画了以猫为题材的猪鹿蝶。</p>
+      ${FIG.cats('猫版猪鹿蝶')}
+      <p>中间那张，是鹿的身子上顶着一张猫脸。</p>
+      <p>不到半年，AI就进步到了这个地步<a class="fn-ref" href="#fn1" id="ref1">[1]</a>。这让我很吃惊。</p>
+      <p>同时，也有点害怕。我现在埋头制作的应用，半年后或许就已彻底过时。总有一天，只要向AI要想要的应用，它就会当场做出来吧<a class="fn-ref" href="#fn2" id="ref2">[2]</a>。那样的话，我花时间做的应用，就没有特意去用的理由了。我现在做的事，究竟有多少意义呢。</p>
+      <p>AI超越人类智慧的那一天——"奇点"<a class="fn-ref" href="#fn3" id="ref3">[3]</a>这个词，我以前是当作遥远的事来听的。现在，我认为那是不久的将来。我害怕自己做过的东西，可能全部变得不再需要。另一方面，我也想看看，在那之后能做到些什么。老实说，两种心情都有。</p>
+      <p>嘛，本来就是兴趣爱好，或许不必想得太复杂。</p>
+      <p>今后，我也想继续做自己想用的东西、觉得有点意思的东西、或许能帮到别人的东西。往后，比起怎么做，想做什么大概会更重要。我想拓宽兴趣，打磨点子。</p>
+      <p>现在的AI难以做到的事，不必勉强硬做。不顺利的话，把点子暂时放一放就好。就像那张鹿牌，说不定不久就能轻松做到。</p>
+      <p>以前放弃的事变得能做到，能做的事一多，又会想出新的点子。享受这样的循环，也不坏。</p>
+      <p>能做的事接连增加，不久之后就将迎来奇点。能亲历那个时代，我觉得是相当幸运的事。我把做出的东西和当时的感受，放在这里。</p>
+    `,
+    notes: [
+      `<span id="fn1"><span class="fn-head">"不到半年，AI就进步到了这个地步"——大致合理。</span>2026年8至9月，xAI、Microsoft、OpenAI 相继推出了新版图像生成AI，作者的体验与这一趋势并不矛盾。不过，比较的是作者自己请求的两次结果。<a class="fn-back" href="#ref1">↩</a></span>`,
+      `<span id="fn2"><span class="fn-head">"只要向AI要想要的应用，它就会当场做出来"——部分已成为现实。</span>只需一个画面的小应用，AI已能在对话中做出并当场运行。需要反复修改、逐步完善的应用，仍需要人力。过时会先从小应用开始，这样看是顺理成章的，作者的判断并无不妥。<a class="fn-back" href="#ref2">↩</a></span>`,
+      `<span id="fn3"><span class="fn-head">奇点是"不久的将来"——说法不一，尚无定论。</span>推广这一概念的人之一雷·库兹韦尔，一直预测奇点将在2045年前后到来。近来AI接连解决未解问题，例如2026年7月，借助AI找到了一个约90年来的数学难题（雅可比猜想）的反例，于是有人认为奇点的到来正在提前。另一方面，也有反对意见认为，沿着现有技术延伸无法到达，或者根本无法断言它会到来，看法尚未统一。作者所说的"不久的将来"，更接近认为正在提前的一方。<a class="fn-back" href="#ref3">↩</a></span>`,
+    ],
+  },
+};
+
+let catBase = 'ja';
+
+function catSpeak() {
+  const vocabMap = {
+    en: ['MEOW','meow','mrrrow','mew','NYA!'],
+    zh: ['喵','喵呜','咪','喵！'],
+    ja: ['にゃあ','にゃ','にゃーん','みゃお','ニャ！'],
+  };
+  const vocab = vocabMap[catBase] || vocabMap.ja;
+  return vocab[Math.floor(Math.random() * vocab.length)];
+}
+
+function catBody() {
+  // 日本語本文の形（段落と絵）はそのまま、文字だけにゃあにゃあする
+  return CONTENT.ja.body
+    .replace(/<p>[\s\S]*?<\/p>/g, () => `<p>${catSpeak()}</p>`)
+    .replace(/<figcaption>[\s\S]*?<\/figcaption>/g, () => `<figcaption>${catSpeak()}</figcaption>`)
+    .replace(/alt="[^"]*"/g, 'alt=""');
+}
+
+function catNotes() {
+  // 注釈3個分のにゃあ
+  return Array.from({length: 3}, () => catSpeak());
+}
+
+const SUPPORTED_LANGS = ['ja','en','zh','cat'];
+const LANG_APP_ID = 'logue';
+function _langDetectFallback(){
+  try{ const list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'en'];
+    for(let i=0;i<list.length;i++){ const l=(list[i]||'').toLowerCase();
+      if(l.indexOf('ja')===0)return'ja'; if(l.indexOf('zh')===0)return'zh'; if(l.indexOf('en')===0)return'en'; }
+    return'en';
+  }catch(e){return'ja';}
+}
+let langMode    = window.MomoLang ? MomoLang.getMode(LANG_APP_ID) : 'auto';
+let currentLang = window.MomoLang ? MomoLang.resolve(LANG_APP_ID)
+                : (langMode==='auto' ? _langDetectFallback()
+                   : (SUPPORTED_LANGS.includes(langMode) ? langMode : _langDetectFallback()));
+
+function renderNotes(notesArray) {
+  const list = document.getElementById('footnotes-list');
+  if (!list) return;
+  list.innerHTML = notesArray.map(n => `<li>${n}</li>`).join('');
+}
+
+function applyLang() {
+  if (currentLang === 'cat') {
+    const t = catSpeak();
+    document.getElementById('entry-title').textContent  = t;
+    document.title = t + ' — MOMO Logue';
+    document.getElementById('entry-body').innerHTML     = catBody();
+    document.getElementById('footnotes-title').textContent = catSpeak();
+    // 断り書き（AI による事実確認）は猫語にしない：猫語を選ぶ直前の言語で出す
+    document.getElementById('footnotes-disclaimer').textContent = (CONTENT[((window.MomoLang && MomoLang.getCatBase) ? MomoLang.getCatBase(LANG_APP_ID) : catBase)] || CONTENT.ja).notesDisclaimer;
+    renderNotes(catNotes());
+    document.getElementById('nav-back').textContent     = catSpeak();
+    document.getElementById('footer-text').textContent  = catSpeak();
+  } else {
+    const c = CONTENT[currentLang] || CONTENT.ja;
+    document.getElementById('entry-title').textContent  = c.title;
+    document.title = c.title + ' — MOMO Logue';
+    document.getElementById('entry-body').innerHTML     = c.body;
+    document.getElementById('footnotes-title').textContent = c.notesTitle;
+    document.getElementById('footnotes-disclaimer').textContent = c.notesDisclaimer;
+    renderNotes(c.notes);
+    document.getElementById('nav-back').textContent     = '← Logue';
+    document.getElementById('footer-text').textContent  = '© MOMO Works';
+  }
+  const sel = document.getElementById('lang-select');
+  if (sel) sel.value = langMode;
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-Hans' : (currentLang === 'cat' ? catBase : currentLang);
+}
+
+function onLangChange(mode) {
+  if (mode === 'cat' && currentLang !== 'cat') catBase = currentLang;
+  langMode = mode;
+  currentLang = window.MomoLang ? MomoLang.setMode(LANG_APP_ID, mode)
+              : (mode === 'auto' ? _langDetectFallback()
+                 : (SUPPORTED_LANGS.includes(mode) ? mode : _langDetectFallback()));
+  document.querySelectorAll('.lang-select').forEach(s => s.value = mode);
+  applyLang();
+}
+
+applyLang();
+</script>
+</body>
+</html>

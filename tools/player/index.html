@@ -1831,6 +1831,7 @@ async function onAddFolder() {
       showToast(currentLang === 'en' ? 'Folder already registered' : currentLang === 'zh' ? '文件夹已注册' : 'このフォルダは既に登録済みです');
       return;
     }
+    const wasEmpty = state.allFiles.length === 0;  // v12.05 段3: 空のライブラリへの追加か
     state.rootFolders.push({ folderPath, displayName, directoryHandle: handle, registeredAt: Date.now(), lastUpdatedAt: Date.now() });
     await saveRootFolders(state.rootFolders);
     updateBannerText();
@@ -1841,6 +1842,7 @@ async function onAddFolder() {
     mergeScannedUrls(scanned);  // url/fileをマージ
     startDurationBgLoad(); // v10f: フォルダ追加後にdurationバックグラウンド取得を起動
     loadStatus.textContent = '';
+    if (wasEmpty) selectAllAndPlay();
   } catch(e) {
     if (e.name !== 'AbortError') {
       loadStatus.textContent = `❌ エラー: ${e.message||e}`;
@@ -2645,6 +2647,17 @@ function toggleLibrarySelection(type, artistKey, albumKey, tracks, el) {
   updatePlaylistFromSelection();
 }
 
+// v12.05 段3: 空のライブラリにフォルダを追加したとき、表示中の全アーティストを選んで頭から再生する（v12.00 の要求）
+//   曲が入っているところに追加したときは呼ばない（選択も再生も変えない）
+function selectAllAndPlay() {
+  const si = state.selectedItems;
+  document.querySelectorAll('.lib-artist-row').forEach(row => si.artists.add(row.dataset.artistKey));
+  if (si.artists.size === 0) return;
+  updateLibraryHighlights();
+  updateCenterSelectionCount();
+  updatePlaylistFromSelection();
+}
+
 // 選択アイテムのハイライト更新
 function updateLibraryHighlights() {
   const si = state.selectedItems;
@@ -2733,24 +2746,8 @@ function updatePlaylistFromSelection() {
     } else {
       state.currentIndex = 0;
     }
-    // 自動再生開始
-    initAudio();
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    const track = state.playlist[state.currentIndex];
-    state.isPlaying = true;
-    updatePlayBtn();
-    updateNowPlaying();
-    updatePlaylistHighlight();
-    highlightPlaying();
-    if (track.url) {
-      audio.src = track.url;
-      audio.play().catch(() => {});
-    } else {
-      resolveTrackUrl(track).then(url => {
-        if (url) { track.url = url; audio.src = url; audio.play().catch(() => {}); }
-        else { state.isPlaying = false; updatePlayBtn(); clearPlayingHighlight(); }
-      });
-    }
+    // 自動再生開始（v12.05 段3: playTrackAt に一本化）
+    playTrackAt(state.currentIndex);
   } else {
     state.playlist = newPlaylist;
     state.currentIndex = 0;
@@ -2758,46 +2755,6 @@ function updatePlaylistFromSelection() {
 
   document.getElementById('playlist-count').textContent = t('playlistCount').replace('N', state.playlist.length);
   renderPlaylistPanel();
-}
-function selectAndPlay(type, artistKey, albumKey, tracks, el) {
-  // 後方互換のため残す。再生リストを即座にセットして再生開始。
-  document.querySelectorAll('.lib-artist-row,.lib-album-row,.lib-track-row').forEach(r => r.classList.remove('selected'));
-  if (el) el.classList.add('selected');
-  startPlayback(tracks);
-}
-
-function startPlayback(tracks) {
-  state.playlist=[...tracks];
-  if (state.isShuffle) shufflePlaylist();
-  state.currentIndex=0;
-  document.getElementById('playlist-count').textContent=t('playlistCount').replace('N',state.playlist.length);
-  renderPlaylistPanel();
-  initAudio();
-  if (audioCtx.state==='suspended') audioCtx.resume();
-  audio.pause();
-  state.isPlaying=true;
-  updatePlayBtn();
-  const track = state.playlist[0];
-  updateNowPlaying();
-  updatePlaylistHighlight();
-  highlightPlaying();
-  if (track.url) {
-    audio.src = track.url;
-    audio.play().catch(()=>{});
-  } else {
-    // url未解決（キャッシュ復元時） → resolveしてから再生
-    resolveTrackUrl(track).then(url => {
-      if (url) {
-        track.url = url;
-        audio.src = url;
-        audio.play().catch(()=>{});
-      } else {
-        addErrorLog(`再生URLを取得できません [${track.path}]`);
-        state.isPlaying=false;
-        updatePlayBtn();
-      }
-    });
-  }
 }
 function shufflePlaylist() {
   for(let i=state.playlist.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.playlist[i],state.playlist[j]]=[state.playlist[j],state.playlist[i]];}
@@ -2845,10 +2802,8 @@ function renderPlaylistPanel() {
     item.appendChild(titleEl);
     item.appendChild(lyricsEl);
     item.appendChild(durEl);
-    item.addEventListener('click', async () => {
-      await loadTrack(idx);
-      if (state.isPlaying) audio.play().catch(()=>{});
-    });
+    // v12.05 段3: 押した曲を鳴らす（停止中でも鳴らす）
+    item.addEventListener('click', () => { playTrackAt(idx); });
     panel.appendChild(item);
   });
   // v9p4: 再生リスト描画後、state.allFilesのdurationを再同期して「—」を補完
@@ -2904,38 +2859,58 @@ async function ensureValidUrl(track) {
   return track.url;
 }
 
-// v8: loadTrack — urlがない場合はdirectoryHandleから解決してからsrcをセット
-// v11.02: BUG-A/F修正 — track.urlがnullの場合はawait resolveTrackUrl完了を待ってからplay()
-// v11.03: ensureValidUrl()でrevoke済みBlobURLを自動リフレッシュ
-// v11.04: ensureValidUrl()をXHR方式に変更（Blob URL HEAD非対応エラー修正）
-// v11.05: URL解決完了後にisPlayingなら必ずaudio.play()を呼ぶよう修正
-async function loadTrack(idx) {
-  if(idx<0||idx>=state.playlist.length) return;
-  state.currentIndex=idx;
+// v12.05 段3: 曲を切り替えて鳴らす唯一の入口。audio.src はここ以外で書き換えない
+//   （再生の入口が4か所に分かれ、直すたびに別の入口が漏れていた。旧 loadTrack と各所の audio.src 直書きを統合）
+//   idx      … 再生リストの何番目か
+//   autoplay … true なら鳴らす。false なら曲を読み込むだけ（停止中の ⏮⏭）
+//   戻り値   … 鳴らし始めた（autoplay=false なら読み込めた）とき true
+//   ・URL は ensureValidUrl() で取る（期限切れの Blob URL は取り直す）
+//   ・読み込めなかったときは前の曲の音を外し、前の曲が鳴り続けないようにする
+//   ・読み込み中に別の曲が選ばれたら、古いほうは何もしない（_playSeq で見分ける）
+//   ・曲名・アート・歌詞の表示は updateNowPlaying()（歌詞の初期化もその中）
+let _playSeq = 0;
+async function playTrackAt(idx, { autoplay = true } = {}) {
+  if (idx < 0 || idx >= state.playlist.length) return false;
+  const seq = ++_playSeq;
+  state.currentIndex = idx;
   const track = state.playlist[idx];
-  const shouldPlay = state.isPlaying;
-
-  // v11.03: urlの有無にかかわらずensureValidUrlでrevoke済みBlobURLを自動リフレッシュ
+  initAudio();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  audio.pause();
+  state.isPlaying = autoplay;
+  updatePlayBtn();
   updateNowPlaying();
   updatePlaylistHighlight();
-  highlightPlaying();
+  if (autoplay) highlightPlaying(); else clearPlayingHighlight();
+  let url = null;
   try {
-    const url = await ensureValidUrl(track);
-    if (url) {
-      audio.src = url;
-      // v11.05: URL解決が非同期のため、src設定後に再生状態を引き継ぐ
-      if (shouldPlay) {
-        audio.play().catch(e => {
-          addErrorLog(`再生エラー [${track.path}]: ${e.message||e}`);
-        });
-      }
-    } else {
-      addErrorLog(`再生URLを取得できません [${track.path}]`);
-      return;
-    }
+    url = await ensureValidUrl(track);
   } catch(e) {
     addErrorLog(`再生URLの解決中にエラーが発生しました [${track.path}]: ${e.message||e}`);
-    return;
+  }
+  if (seq !== _playSeq) return false;
+  if (!url) {
+    addErrorLog(`再生URLを取得できません [${track.path}]`);
+    audio.removeAttribute('src');
+    audio.load();
+    state.isPlaying = false;
+    updatePlayBtn();
+    clearPlayingHighlight();
+    return false;
+  }
+  track.url = url;
+  audio.src = url;
+  if (!autoplay) return true;
+  try {
+    await audio.play();
+    return seq === _playSeq;
+  } catch(e) {
+    if (seq !== _playSeq || (e && e.name === 'AbortError')) return false;
+    addErrorLog(`再生エラー [${track.path}]: ${e.message||e}`);
+    state.isPlaying = false;
+    updatePlayBtn();
+    clearPlayingHighlight();
+    return false;
   }
 }
 
@@ -3557,13 +3532,8 @@ audio.addEventListener('ended', () => {
     state.currentIndex = next;
   }
 
-  const nextTrack = state.playlist[state.currentIndex];
-  updateNowPlaying(); updatePlaylistHighlight(); highlightPlaying();
-  // v11.03: ensureValidUrlでrevoke済みBlobURLを自動リフレッシュしてから再生
-  ensureValidUrl(nextTrack).then(url => {
-    if (url) { audio.src = url; audio.play(); }
-    else { state.isPlaying = false; updatePlayBtn(); clearPlayingHighlight(); }
-  });
+  // v12.05 段3: playTrackAt に一本化
+  playTrackAt(state.currentIndex);
 });
 
 let seekDragging=false;
@@ -3586,25 +3556,23 @@ document.getElementById('btn-play').addEventListener('click',()=>{
   else{
     const track = state.playlist[state.currentIndex];
     if(track){
-      if(track.url){
-        if(audio.src !== track.url){ audio.src = track.url; }
+      if(track.url && audio.src === track.url){
+        // 今の曲が読み込み済み → 止めた位置から再開
         audio.play().catch(()=>{});
         state.isPlaying=true;
         updateNowPlaying(); highlightPlaying();
       } else {
-        resolveTrackUrl(track).then(url=>{
-          if(url){ track.url=url; audio.src=url; audio.play().catch(()=>{}); }
-        });
-        state.isPlaying=true;
-        updateNowPlaying(); highlightPlaying();
+        // v12.05 段3: まだ読み込んでいない → playTrackAt で読み込んで鳴らす
+        playTrackAt(state.currentIndex);
       }
     }
   }
   updatePlayBtn();
 });
 document.getElementById('btn-stop').addEventListener('click',()=>{audio.pause();audio.currentTime=0;state.isPlaying=false;updatePlayBtn();clearPlayingHighlight();stopLyricsTimer();showViz();});
-document.getElementById('btn-prev').addEventListener('click',async()=>{initAudio();const i=state.isShuffle?Math.floor(Math.random()*state.playlist.length):Math.max(0,state.currentIndex-1);await loadTrack(i);if(state.isPlaying)audio.play().catch(()=>{});});
-document.getElementById('btn-next').addEventListener('click',async()=>{initAudio();const i=state.isShuffle?Math.floor(Math.random()*state.playlist.length):Math.min(state.playlist.length-1,state.currentIndex+1);await loadTrack(i);if(state.isPlaying)audio.play().catch(()=>{});});
+// v12.05 段3: ⏮⏭ は playTrackAt に一本化（停止中は曲を読み込むだけ）
+document.getElementById('btn-prev').addEventListener('click',()=>{if(state.playlist.length===0)return;const i=state.isShuffle?Math.floor(Math.random()*state.playlist.length):Math.max(0,state.currentIndex-1);playTrackAt(i,{autoplay:state.isPlaying});});
+document.getElementById('btn-next').addEventListener('click',()=>{if(state.playlist.length===0)return;const i=state.isShuffle?Math.floor(Math.random()*state.playlist.length):Math.min(state.playlist.length-1,state.currentIndex+1);playTrackAt(i,{autoplay:state.isPlaying});});
 document.getElementById('btn-shuf').addEventListener('click',()=>{state.isShuffle=!state.isShuffle;document.getElementById('btn-shuf').classList.toggle('active',state.isShuffle);});
 document.getElementById('btn-rep').addEventListener('click',()=>{state.isRepeat=!state.isRepeat;document.getElementById('btn-rep').classList.toggle('active',state.isRepeat);});
 document.getElementById('vol-slider').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(gainNode)gainNode.gain.value=v;else audio.volume=v;document.getElementById('vol-val').textContent=Math.round(v*100)+'%';});
@@ -3800,6 +3768,7 @@ folderInput.addEventListener('change', async e => {
     return;
   }
 
+  const wasEmpty = state.allFiles.length === 0;  // v12.05 段3: 空のライブラリへの追加か
   // V9: LRCファイルをメモリに読み込んでキャッシュ
   const lrcTextMap = {};
   for (const lrcFile of lrcFiles) {
@@ -3859,6 +3828,7 @@ folderInput.addEventListener('change', async e => {
     }
   }
   await reloadLibrary();
+  if (wasEmpty) selectAllAndPlay();
   loadStatus.textContent = `${results.length}件読み込み完了`;
   setTimeout(() => { loadStatus.textContent = ''; }, 3000);
   folderInput.value = '';
@@ -3983,14 +3953,13 @@ function checkTimerPlay() {
     initAudio();
     if (state.playlist.length > 0) {
       const idx = state.currentIndex >= 0 ? state.currentIndex : 0;
-      loadTrack(idx);
       // gainを0にしてからフェードイン
       if (gainNode) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-      audio.play().then(() => {
-        state.isPlaying = true;
-        updatePlayBtn();
-        fadeIn(10); // 10秒フェードイン
-      }).catch(() => {});
+      // v12.05 段3: 曲の読み込みを待ってから鳴らす（以前は待たずに鳴らし、前の音や無音のままになった）
+      playTrackAt(idx).then(ok => {
+        if (ok) { fadeIn(10); return; } // 10秒フェードイン
+        if (gainNode) gainNode.gain.value = parseFloat(document.getElementById('vol-slider').value);
+      });
     }
   }
 

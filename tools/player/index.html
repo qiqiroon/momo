@@ -1735,15 +1735,7 @@ document.getElementById('lmp-lyrics-scan-btn').addEventListener('click', async (
         const file = await lrcHandle.getFile();
         const rawBytes = new Uint8Array(await file.arrayBuffer());
         // v9p2 BUG修正: folderPath付きフルキーとルートフォルダ名なしキーの両方で登録
-        const parts = lrcPath.split('/');
-        const lrcBaseName = parts[parts.length-1].replace(/\.lrc$/i,'').replace(/^\d+[\s._-]*/,'').toLowerCase();
-        const lrcFolder = parts.slice(0,-1).join('/');
-        const numMatch = parts[parts.length-1].match(/^(\d+)/);
-        const lrcNum = numMatch ? numMatch[1] : null;
-        const keyByName = lrcFolder + '/' + lrcBaseName;
-        const keyByNum  = lrcNum ? lrcFolder + '/__num__' + lrcNum : null;
-        newLrcTextMap[keyByName] = rawBytes;
-        if (keyByNum) newLrcTextMap[keyByNum] = rawBytes;
+        putLrc(newLrcTextMap, lrcPath, rawBytes);
       } catch(e) {}
     }
   }
@@ -1753,13 +1745,7 @@ document.getElementById('lmp-lyrics-scan-btn').addEventListener('click', async (
   let changed = 0;
   for (const track of state.allFiles) {
     if (!track.cacheKey) continue;
-    const parts = (track.path||'').split('/');
-    const folder2 = parts.slice(0,-1).join('/');
-    const baseName = (parts[parts.length-1]||'').replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').toLowerCase();
-    const numMatch = (parts[parts.length-1]||'').match(/^(\d+)/);
-    const trackNum = numMatch ? numMatch[1] : null;
-    const lrcText = state.lrcCache[folder2+'/'+baseName]
-                 || (trackNum ? state.lrcCache[folder2+'/__num__'+trackNum] : null)
+    const lrcText = lookupLrc(state.lrcCache, track.path)
                  || state.lrcFileMap[track.cacheKey]
                  || null;
     // v11b: 空ファイル判定
@@ -2018,15 +2004,7 @@ async function scanAndSaveFolder(dirHandle, rootFolderPath) {
     try {
       const lrcFile = await lrcHandle.getFile();
       const text = new Uint8Array(await lrcFile.arrayBuffer());
-      const parts = lrcPath.split('/');
-      const lrcBaseName = parts[parts.length-1].replace(/\.lrc$/i,'').replace(/^\d+[\s._-]*/,'');
-      const lrcFolder = parts.slice(0,-1).join('/');
-      const numMatch = parts[parts.length-1].match(/^(\d+)/);
-      const lrcNum = numMatch ? numMatch[1] : null;
-      const keyByName = lrcFolder + '/' + lrcBaseName.toLowerCase();
-      const keyByNum  = lrcNum ? lrcFolder + '/__num__' + lrcNum : null;
-      lrcTextMap[keyByName] = text;
-      if (keyByNum) lrcTextMap[keyByNum] = text;
+      putLrc(lrcTextMap, lrcPath, text);
     } catch(e) {}
   }
   // state.lrcCache にマージ（session中保持）
@@ -2043,14 +2021,7 @@ async function scanAndSaveFolder(dirHandle, rootFolderPath) {
       if (meta) {
         meta.rootFolder = rootFolderPath;
         // V9: LRC対応付け（ファイル名完全一致 or 先頭番号一致）
-        const parts = entry.path.split('/');
-        const folder = parts.slice(0,-1).join('/');
-        const baseName = entry.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').toLowerCase();
-        const numMatch = entry.name.match(/^(\d+)/);
-        const trackNum = numMatch ? numMatch[1] : null;
-        const keyByName = folder + '/' + baseName;
-        const keyByNum  = trackNum ? folder + '/__num__' + trackNum : null;
-        const lrcRaw = lrcTextMap[keyByName] || (keyByNum && lrcTextMap[keyByNum]) || null;
+        const lrcRaw = lookupLrc(lrcTextMap, entry.path);
         if (lrcRaw !== null) {
           // v11b: 空ファイル（0バイト）= 無効化フラグ
           if (lrcRaw.length === 0) {
@@ -2968,10 +2939,8 @@ async function loadTrack(idx) {
   }
 }
 
-// v8: directoryHandleからファイルURLを解決
-async function resolveTrackUrl(track) {
-  if (track.url) return track.url;
-  if (!track.path) return null;
+// v12.05 段2: 曲が属する登録フォルダを探す（resolveTrackUrl から切り出し）
+function findRootEntry(track) {
   // rootFolderフィールドで直接照合（最優先）
   let rootEntry = state.rootFolders.find(f => f.folderPath === track.rootFolder);
   // なければpathの先頭セグメントで照合
@@ -2983,6 +2952,14 @@ async function resolveTrackUrl(track) {
   if (!rootEntry) {
     rootEntry = state.rootFolders.find(f => f.directoryHandle);
   }
+  return rootEntry || null;
+}
+
+// v8: directoryHandleからファイルURLを解決
+async function resolveTrackUrl(track) {
+  if (track.url) return track.url;
+  if (!track.path) return null;
+  const rootEntry = findRootEntry(track);
   if (!rootEntry || !rootEntry.directoryHandle) return null;
   try {
     const perm = await rootEntry.directoryHandle.requestPermission({ mode: 'read' });
@@ -3008,6 +2985,50 @@ async function resolveTrackUrl(track) {
 }
 
 // ===== V9: LRC パーサー =====
+// v12.05 段2: 歌詞ファイル（.lrc）と曲を対応付けるキー。曲のパスにも .lrc のパスにも使う（ここ以外で作らない）。
+// 返す値: [名前のキー, 番号のキー(先頭が数字でなければ null)]
+//   名前のキー = 「フォルダ/拡張子と先頭の番号を除いた小文字の名前」、番号のキー = 「フォルダ/__num__番号」
+function lrcKeysForPath(path) {
+  const parts = (path || '').split('/');
+  const name = parts[parts.length-1] || '';
+  const folder = parts.slice(0,-1).join('/');
+  const base = name.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').toLowerCase();
+  const m = name.match(/^(\d+)/);
+  return [folder + '/' + base, m ? folder + '/__num__' + m[1] : null];
+}
+// キーの表（lrcCache など）から、曲のパスに対応する歌詞を引く。無ければ null
+function lookupLrc(map, path) {
+  const [byName, byNum] = lrcKeysForPath(path);
+  return map[byName] || (byNum && map[byNum]) || null;
+}
+// .lrc のパスと中身を、キーの表に登録する
+function putLrc(map, lrcPath, bytes) {
+  lrcKeysForPath(lrcPath).forEach(k => { if (k) map[k] = bytes; });
+}
+// v12.05 段2: 歌詞の本文が手元に無いとき（起動し直した直後など）、曲のフォルダの .lrc を読む（読む許可だけ）
+async function readLrcFromFolder(track) {
+  const rootEntry = findRootEntry(track);
+  if (!rootEntry || !rootEntry.directoryHandle) return null;
+  try {
+    let perm = await rootEntry.directoryHandle.queryPermission({ mode: 'read' });
+    if (perm !== 'granted') perm = await rootEntry.directoryHandle.requestPermission({ mode: 'read' });
+    if (perm !== 'granted') return null;
+    const parts = (track.path || '').split('/').filter(p => p.length > 0);
+    let dir = rootEntry.directoryHandle;
+    for (let i = 0; i < parts.length - 1; i++) dir = await dir.getDirectoryHandle(parts[i]);
+    const folder = parts.slice(0,-1).join('/');
+    const found = {};
+    for await (const [name, h] of dir.entries()) {
+      if (h.kind !== 'file' || !/\.lrc$/i.test(name)) continue;
+      const bytes = new Uint8Array(await (await h.getFile()).arrayBuffer());
+      putLrc(found, folder ? folder + '/' + name : name, bytes);
+    }
+    Object.assign(state.lrcCache, found);
+    return lookupLrc(found, track.path);
+  } catch(e) {
+    return null;
+  }
+}
 // V9e: LRCをバイト列から文字コード自動判定してデコードする
 function decodeLRC(rawBytes) {
   // BOMチェック
@@ -3088,17 +3109,16 @@ async function initLyricsForTrack(track) {
   state.currentLyrics = null;
   state.currentTrackHasLyrics = false;  // v9m: 歌詞有無フラグ
   // v11.02: BUG-G LRC取得ロジック整理: 1. lrcFileMap優先, 2. lrcCacheフォールバック
-  let lrcText = state.lrcFileMap[track.cacheKey] || null;
   // なければlrcCacheから探す（cacheKeyでなくパスベース）
-  if (!lrcText) {
-    const parts = (track.path||'').split('/');
-    const folder = parts.slice(0,-1).join('/');
-    const baseName = (parts[parts.length-1]||'').replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').toLowerCase();
-    const numMatch = (parts[parts.length-1]||'').match(/^(\d+)/);
-    const trackNum = numMatch ? numMatch[1] : null;
-    lrcText = state.lrcCache[folder+'/'+baseName]
-           || (trackNum ? state.lrcCache[folder+'/__num__'+trackNum] : null)
-           || null;
+  let lrcText = state.lrcFileMap[track.cacheKey] || lookupLrc(state.lrcCache, track.path);
+  // v12.05 段2: 歌詞ありの印があるのに本文が手元に無い（起動し直した直後など）→ フォルダの .lrc をその場で読む
+  if (!lrcText && track.hasLyrics) {
+    lrcText = await readLrcFromFolder(track);
+    // 読んでいる間に曲が替わっていたら、この曲の歌詞は出さない
+    const cur = state.playlist[state.currentIndex];
+    if (!cur || cur.cacheKey !== track.cacheKey) return;
+    if (lrcText && lrcText.length === 0) lrcText = null;  // 空の .lrc は歌詞なし
+    if (lrcText) state.lrcFileMap[track.cacheKey] = lrcText;
   }
   if (!lrcText) {
     // v11.02: BUG-G hasLyrics=trueなのにLRC取得不能な場合はトースト通知
@@ -3786,14 +3806,7 @@ folderInput.addEventListener('change', async e => {
     try {
       const text = new Uint8Array(await lrcFile.arrayBuffer());
       const relPath = lrcFile.webkitRelativePath || lrcFile.name;
-      const parts = relPath.split('/').slice(1); // トップフォルダ名を除く
-      const folder = parts.slice(0,-1).join('/');
-      const lrcName = parts[parts.length-1];
-      const baseName = lrcName.replace(/\.lrc$/i,'').replace(/^\d+[\s._-]*/,'').toLowerCase();
-      const numMatch = lrcName.match(/^(\d+)/);
-      const lrcNum = numMatch ? numMatch[1] : null;
-      lrcTextMap[folder + '/' + baseName] = text;
-      if (lrcNum) lrcTextMap[folder + '/__num__' + lrcNum] = text;
+      putLrc(lrcTextMap, relPath.split('/').slice(1).join('/'), text); // トップフォルダ名を除く
     } catch(e) {}
   }
   Object.assign(state.lrcCache, lrcTextMap);
@@ -3809,15 +3822,7 @@ folderInput.addEventListener('change', async e => {
         const meta = r.value;
         meta.rootFolder = folderPath;
         // V9: LRC対応付け
-        const parts = (audioFiles[i+ri].webkitRelativePath||'').split('/').slice(1);
-        const folder = parts.slice(0,-1).join('/');
-        const fname  = parts[parts.length-1]||'';
-        const bname  = fname.replace(/\.[^.]+$/,'').replace(/^\d+[\s._-]*/,'').toLowerCase();
-        const numM   = fname.match(/^(\d+)/);
-        const tNum   = numM ? numM[1] : null;
-        const kByName = folder+'/'+bname;
-        const kByNum  = tNum ? folder+'/__num__'+tNum : null;
-        const lrcRawWk = lrcTextMap[kByName] || (kByNum && lrcTextMap[kByNum]) || null;
+        const lrcRawWk = lookupLrc(lrcTextMap, (audioFiles[i+ri].webkitRelativePath||'').split('/').slice(1).join('/'));
         if (lrcRawWk !== null) {
           // v11b: 空ファイル（0バイト）= 無効化フラグ
           if (lrcRawWk.length === 0) {

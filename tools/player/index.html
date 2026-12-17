@@ -639,7 +639,7 @@ const DB_NAME        = 'MusicPlayerCacheV9';
 const DB_VERSION     = 1;  // v9d: 新DB名で1から開始
 const DB_NAME_OLD    = 'MusicPlayerCache'; // 旧DB名（削除対象）
 const DB_STORE       = 'tracks';
-const DB_STORE_META  = 'appMeta';
+const DB_STORE_META  = 'appMeta';  // v9e 以降は使っていない。DB の作りを変えずに済むようストアは残す（次に DB_VERSION を上げるときに消す）
 const DB_STORE_ARTS  = 'arts';
 const DB_STORE_ROOT  = 'rootFolders';
 let db = null;
@@ -781,6 +781,12 @@ function dbPut(record) {
   });
 }
 
+// v12.05 段5: アルバムアート（arts ストア）のキー。保存と読み出しの両方でこれを使う（ここ以外で作らない）
+//   以前は同じ式が2か所に直書きされ、片方だけ変えるとアートが黙って出なくなるおそれがあった。
+//   ライブラリ表示のまとまりのキー getLibraryGroupKey() とは別物。
+function getArtKey(track) {
+  return (track.rootFolder||'') + '|' + (track.album||'') + '|' + (track.albumArtist||track.artist||'');
+}
 function makeCacheKey(path, size, lastModified) {
   return `${path}|${size}|${lastModified}`;
 }
@@ -990,10 +996,6 @@ function applyFormatFilterStyles() {
   });
 }
 
-function buildExtraFormatCheckboxes() {
-  // 静的HTML方式に変更したため不要。applyFormatFilterStylesで代替。
-  applyFormatFilterStyles();
-}
 
 function parseID3(buffer) {
   const data = new Uint8Array(buffer);
@@ -1518,7 +1520,7 @@ async function saveToCache(trackObj) {
     });
     // v8: artDataはartsストアにアルバム単位で保存
     if (trackObj.artData) {
-      const albumKey = (trackObj.rootFolder||'') + '|' + (trackObj.album||'') + '|' + (trackObj.albumArtist||trackObj.artist||'');
+      const albumKey = getArtKey(trackObj);
       await artPut({ albumKey, artData: trackObj.artData, cachedAt: Date.now() });
     }
   } catch(e) {
@@ -2466,7 +2468,8 @@ function getLibraryArtistKey(tracks) {
 }
 
 // v7: 同名アルバムを別フォルダで区別するため folderPath を複合キーに含める
-function getAlbumKey(track) {
+// v12.05 段5: getAlbumKey から改名（アートのキー getArtKey と区別するため）。ライブラリ表示でアルバムをまとめるキー
+function getLibraryGroupKey(track) {
   return track.album + '\x00' + track.folderPath;
 }
 
@@ -2487,7 +2490,7 @@ function rebuildLibrary() {
   // v7: アルバムキーはアルバム名+folderPathの複合キー
   const byAlbumKey={};
   filtered.forEach(f=>{
-    const ak=getAlbumKey(f);
+    const ak=getLibraryGroupKey(f);
     if(!byAlbumKey[ak]) byAlbumKey[ak]=[];
     byAlbumKey[ak].push(f);
   });
@@ -3371,7 +3374,7 @@ async function updateNowPlaying() {
   if (track.artBlob) {
     showArt(track.artBlob);
   } else if (db) {
-    const albumKey = (track.rootFolder||'') + '|' + (track.album||'') + '|' + (track.albumArtist||track.artist||'');
+    const albumKey = getArtKey(track);
     const artRecord = await artGet(albumKey);
     if (artRecord && artRecord.artData) {
       try {

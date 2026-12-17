@@ -85,7 +85,7 @@
           <div id="left-title-name">
             <span class="momo">MOMO</span>
             <span class="player">Player</span>
-            <span class="version-tag" id="left-title-ver">v12.04</span>
+            <span class="version-tag" id="left-title-ver">v12.05</span>
           </div>
           <div id="left-title-sub">HDD-Bound Music Player</div>
         </div>
@@ -133,8 +133,6 @@
       </div>
       <div id="error-log-list"></div>
     </div>
-    <!-- v9p: 歌詞自動DLステータス表示 -->
-    <div id="lyrics-dl-status" style="display:none; padding:6px 10px; font-size:11px; color:var(--accent); border-top:0.5px solid var(--border); flex-shrink:0;"></div>
   </div>
   <div id="center-pane" style="position:relative">
     <div id="center-header">
@@ -211,7 +209,6 @@
       <span style="font-size:10px;color:var(--text-hint);">＋</span>
       <span id="lyrics-offset-val">0.0s</span>
       <!-- v10 改善2: 歌詞リセットボタン -->
-      <button id="lyrics-reset-btn" title="この曲の歌詞をリセット">歌詞をリセット</button>
     </div>
     <div id="controls-area">
       <div id="seek-row">
@@ -265,8 +262,6 @@
         <input type="range" id="vol-slider" min="0" max="1" step="0.01" value="0.8">
         <span class="vol-icon">🔊</span>
         <span id="vol-val">80%</span>
-        <!-- v9p2: 歌詞自動DLボタンを音量コントロールの右側に常時表示 -->
-        <button id="lyrics-dl-btn" title="歌詞自動DL" style="margin-left:auto;">歌詞DL OFF</button>
       </div>
     </div>
     <div id="eq-area">
@@ -337,7 +332,6 @@ const state = {
   // V9
   supportedFormats: {},      // { mp3:true, flac:true, wav:true, m4a:?, ogg:?, opus:?, aif:?, wma:false, dsf:true }
   lyricsOn: true,            // 歌詞表示オン/オフ（起動ごとにtrue）
-  autoLyricsDl: false,       // v11: 起動時はOFF（ユーザーが手動でONにする）
   lyricsOffset: 0,           // 秒オフセット
   currentLyrics: null,       // { lines:[{time,text}]|null, isTimeSynced:bool, raw:string }
   currentTrackHasLyrics: false, // v9m: 現在のトラックに歌詞があるか
@@ -373,11 +367,6 @@ const I18N = {
     noLyricsMsg: '歌詞がありません',
     lyricsToggleToSpectrum: 'スペクトラム',
     lyricsToggleToLyrics: '歌詞',
-    lyricsDlOn: '歌詞DL ON', lyricsDlOff: '歌詞DL OFF',
-    lyricsDlSearching: '歌詞を検索中...', lyricsDlFound: '歌詞を保存しました ♪',
-    lyricsDlNotFound: '歌詞が見つかりませんでした', lyricsDlFailed: '保存に失敗しました',
-    lyricsDlLengthMismatch: '歌詞の長さが一致しません',
-    resetLyricsBtn: '歌詞をリセット', resetLyricsConfirm: 'この曲の歌詞をリセットしますか？',
     lyricsScanBtn: '♪ 歌詞スキャン',
     diffUpdateBtn: '差分更新',
     searchPlaceholder: 'アーティスト / アルバム / 曲名を検索…',
@@ -397,8 +386,6 @@ const I18N = {
     sleepMinLabel: 'スリープまでの時間（分）',
     sleepSet: 'セット', sleepCancel: 'キャンセル',
     // v11b: 歌詞無効化
-    disableLyricsConfirm: 'この曲の歌詞を無効化しますか？\n（空の.lrcファイルが作成され、以後自動DLされなくなります）',
-    disableLyricsDone: '歌詞を無効化しました',
     headerSub: 'HDD-Bound Music Player',
     // SEO 説明フッター
     footAbout: 'MOMO Player について',
@@ -424,11 +411,6 @@ const I18N = {
     noLyricsMsg: 'No lyrics available',
     lyricsToggleToSpectrum: 'Spectrum',
     lyricsToggleToLyrics: 'Lyrics',
-    lyricsDlOn: 'Lyrics DL ON', lyricsDlOff: 'Lyrics DL OFF',
-    lyricsDlSearching: 'Searching lyrics...', lyricsDlFound: 'Lyrics saved ♪',
-    lyricsDlNotFound: 'Lyrics not found', lyricsDlFailed: 'Save failed',
-    lyricsDlLengthMismatch: 'Lyrics length mismatch',
-    resetLyricsBtn: 'Reset Lyrics', resetLyricsConfirm: 'Reset lyrics for this track?',
     lyricsScanBtn: '♪ Scan Lyrics',
     diffUpdateBtn: 'Diff Update',
     searchPlaceholder: 'Search artist / album / title…',
@@ -448,8 +430,6 @@ const I18N = {
     sleepMinLabel: 'Sleep after (minutes)',
     sleepSet: 'Set', sleepCancel: 'Cancel',
     // v11b: 歌詞無効化
-    disableLyricsConfirm: 'Disable lyrics for this track?\n(An empty .lrc file will be created and auto-download will be skipped.)',
-    disableLyricsDone: 'Lyrics disabled',
     headerSub: 'HDD-Bound Music Player',
     // SEO 説明フッター
     footAbout: 'About MOMO Player',
@@ -475,11 +455,6 @@ const I18N = {
     noLyricsMsg: '没有歌词',
     lyricsToggleToSpectrum: '频谱',
     lyricsToggleToLyrics: '歌词',
-    lyricsDlOn: '歌词DL 开', lyricsDlOff: '歌词DL 关',
-    lyricsDlSearching: '搜索歌词中...', lyricsDlFound: '歌词已保存 ♪',
-    lyricsDlNotFound: '未找到歌词', lyricsDlFailed: '保存失败',
-    lyricsDlLengthMismatch: '歌词时长不匹配',
-    resetLyricsBtn: '重置歌词', resetLyricsConfirm: '重置此曲歌词？',
     lyricsScanBtn: '♪ 扫描歌词',
     diffUpdateBtn: '差量更新',
     eqReset: '重置',
@@ -498,8 +473,6 @@ const I18N = {
     sleepMinLabel: '定时关闭（分钟）',
     sleepSet: '设定', sleepCancel: '取消',
     // v11b: 歌詞無効化
-    disableLyricsConfirm: '要禁用此曲的歌词吗？\n（将创建空.lrc文件，之后不会自动下载歌词。）',
-    disableLyricsDone: '歌词已禁用',
     headerSub: '硬盤駆動型音楽播放器',
     // SEO 説明フッター
     footAbout: '关于 MOMO Player',
@@ -530,10 +503,8 @@ function t(key) {
 // v11: CAT（猫語）モード — キーに応じた語彙をランダムに返す
 function catSpeak(key) {
   const errorKeys = ['pwError','noRoomError','fullRoomError','kicked',
-                     'createErrorEmpty','privateIdRequired',
-                     'lyricsDlFailed','lyricsDlLengthMismatch'];
-  const calmKeys  = ['connecting','reconnecting','waitingGuest','waitingStart',
-                     'lyricsDlSearching'];
+                     'createErrorEmpty','privateIdRequired'];
+  const calmKeys  = ['connecting','reconnecting','waitingGuest','waitingStart'];
   let vocab;
   if (catBase === 'en') {
     if (errorKeys.includes(key)) vocab = ['HISS!','SPIT!','FSSST!'];
@@ -595,9 +566,6 @@ function applyLang() {
   updateSelectionCounts();
   // v9m: 切り替えボタンの表示を言語に合わせて更新
   if (typeof updateLyricsToggleBtn === 'function') updateLyricsToggleBtn();
-  // v9p2: 歌詞DLボタンのテキストも言語に合わせて更新
-  const dlBtn = document.getElementById('lyrics-dl-btn');
-  if (dlBtn) dlBtn.textContent = state.autoLyricsDl ? t('lyricsDlOn') : t('lyricsDlOff');
   // v9p4: 差分更新・歌詞スキャン・検索box・EQリセットの多言語化
   const diffBtn2 = document.getElementById('lmp-diff-btn');
   if (diffBtn2) diffBtn2.textContent = t('diffUpdateBtn');
@@ -608,8 +576,6 @@ function applyLang() {
   const eqResetBtn = document.getElementById('eq-reset');
   if (eqResetBtn) eqResetBtn.textContent = t('eqReset');
   // v10: 歌詞リセットボタン
-  const lyricsResetBtn = document.getElementById('lyrics-reset-btn');
-  if (lyricsResetBtn) lyricsResetBtn.textContent = t('resetLyricsBtn');
   // v10b: プレイリストボタン・パネルタイトル
   const plBtn = document.getElementById('btn-playlist');
   if (plBtn) plBtn.textContent = t('playlistBtn');
@@ -1884,8 +1850,6 @@ async function onAddFolder() {
     updateBannerText();
     closeLibraryPanel(); // v9p4: フォルダ追加開始時にパネルを閉じる
     loadStatus.textContent = `📂 ${displayName} を取り込んでいます…`;
-    // v11b: readwrite パーミッションを先行取得（歌詞自動DL保存用）
-    try { await handle.requestPermission({ mode: 'readwrite' }); } catch(e) {}
     const scanned = await scanAndSaveFolder(handle, folderPath);
     await reloadLibrary();
     mergeScannedUrls(scanned);  // url/fileをマージ
@@ -2638,10 +2602,9 @@ function rebuildLibrary() {
           : track.lyricsDisabled
             ? '<span class="lib-lyrics-disabled-icon" title="歌詞無効化">♪</span>'  // v11.02: BUG-C ♩→♪グレー
             : '';
-        const newBadge = newLyricsCacheKeys.has(track.cacheKey) ? '<span class="lib-new-badge">NEW</span>' : '';
         const badgeStyle = noPlay ? 'opacity:0.45;' : '';
         const noPlayIcon = noPlay ? '<span style="font-size:9px;margin-left:1px;" title="このブラウザでは再生できません">🚫</span>' : '';
-        trackRow.innerHTML=`<span class="fmt-badge" style="${badgeStyle}">${track.format.toUpperCase()}${noPlayIcon}</span><span class="lib-track-num">${numStr}</span><span class="lib-track-name">${esc(track.title)}${lyricsIcon}${newBadge}</span><span class="lib-track-dur">${durStr}</span>`;
+        trackRow.innerHTML=`<span class="fmt-badge" style="${badgeStyle}">${track.format.toUpperCase()}${noPlayIcon}</span><span class="lib-track-num">${numStr}</span><span class="lib-track-name">${esc(track.title)}${lyricsIcon}</span><span class="lib-track-dur">${durStr}</span>`;
         trackRow.addEventListener('click',e=>{
           e.stopPropagation();
           if (track.canPlay===false) { showToast('このブラウザでは再生できません'); return; }
@@ -2824,11 +2787,6 @@ function updatePlaylistFromSelection() {
 
   document.getElementById('playlist-count').textContent = t('playlistCount').replace('N', state.playlist.length);
   renderPlaylistPanel();
-  // v9p2: プレイリスト更新時にDLキューをリセット・再開
-  if (state.autoLyricsDl && hasFSA) {
-    resetLyricsDlQueue();
-    startLyricsDlQueue();
-  }
 }
 function selectAndPlay(type, artistKey, albumKey, tracks, el) {
   // 後方互換のため残す。再生リストを即座にセットして再生開始。
@@ -2869,11 +2827,6 @@ function startPlayback(tracks) {
       }
     });
   }
-  // v9p2: プレイリスト確定後に歌詞自動DLキューを開始
-  if (state.autoLyricsDl && hasFSA) {
-    resetLyricsDlQueue();
-    startLyricsDlQueue();
-  }
 }
 function shufflePlaylist() {
   for(let i=state.playlist.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[state.playlist[i],state.playlist[j]]=[state.playlist[j],state.playlist[i]];}
@@ -2881,19 +2834,6 @@ function shufflePlaylist() {
 
 // ===== v8: 再生リストパネル描画 =====
 // v9o: 再生リストに通し番号・♪マーク・再生時間を追加
-// v11.02: BUG-B 🚫ボタン生成を共通関数に切り出し
-function createDisableLyricsBtn(track, idx) {
-  const disableBtnEl = document.createElement('span');
-  disableBtnEl.className = 'pl-disable-btn';
-  disableBtnEl.textContent = track.hasLyrics ? '🚫' : '';
-  disableBtnEl.title = track.hasLyrics ? '歌詞を無効化' : '';
-  disableBtnEl.style.display = track.hasLyrics ? 'inline' : 'none';
-  disableBtnEl.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    await onDisableLyrics(track, idx);
-  });
-  return disableBtnEl;
-}
 function renderPlaylistPanel() {
   const panel = document.getElementById('playlist-panel');
   panel.innerHTML = '';
@@ -2925,10 +2865,6 @@ function renderPlaylistPanel() {
       lyricsEl.textContent = '';
       lyricsEl.className = 'pl-lyrics';
     }
-    // v10: NEWバッジ（今回DLした曲のみ）
-    const newEl = document.createElement('span');
-    newEl.className = 'pl-new-badge';
-    newEl.textContent = newLyricsCacheKeys.has(track.cacheKey) ? 'NEW' : '';
     // D: 再生時間
     const durEl = document.createElement('span');
     durEl.className = 'pl-dur';
@@ -2937,11 +2873,7 @@ function renderPlaylistPanel() {
     item.appendChild(artistEl);
     item.appendChild(titleEl);
     item.appendChild(lyricsEl);
-    item.appendChild(newEl);
     item.appendChild(durEl);
-    // v11b: 🚫歌詞無効化ボタン（v11.02: BUG-B 共通関数使用）
-    const disableBtnEl = createDisableLyricsBtn(track, idx);
-    item.appendChild(disableBtnEl);
     item.addEventListener('click', async () => {
       await loadTrack(idx);
       if (state.isPlaying) audio.play().catch(()=>{});
@@ -3002,7 +2934,6 @@ async function ensureValidUrl(track) {
 }
 
 // v8: loadTrack — urlがない場合はdirectoryHandleから解決してからsrcをセット
-// v9p: autoLyricsDlがONの場合、歌詞なし曲で自動DLを実行してから再生
 // v11.02: BUG-A/F修正 — track.urlがnullの場合はawait resolveTrackUrl完了を待ってからplay()
 // v11.03: ensureValidUrl()でrevoke済みBlobURLを自動リフレッシュ
 // v11.04: ensureValidUrl()をXHR方式に変更（Blob URL HEAD非対応エラー修正）
@@ -3034,314 +2965,6 @@ async function loadTrack(idx) {
   } catch(e) {
     addErrorLog(`再生URLの解決中にエラーが発生しました [${track.path}]: ${e.message||e}`);
     return;
-  }
-}
-
-// v9p2: 歌詞自動DLキュー（プレイリスト順に10秒間隔でDL）
-let _lyricsDlQueueTimer = null;
-let _lyricsDlQueuePos = 0;
-
-function startLyricsDlQueue() {
-  if (_lyricsDlQueueTimer) { clearTimeout(_lyricsDlQueueTimer); _lyricsDlQueueTimer = null; }
-  _lyricsDlQueuePos = 0;
-  scheduleLyricsDlQueue();
-}
-
-function scheduleLyricsDlQueue() {
-  if (_lyricsDlQueueTimer) { clearTimeout(_lyricsDlQueueTimer); _lyricsDlQueueTimer = null; }
-  if (!state.autoLyricsDl || !hasFSA) return;
-  if (state.playlist.length === 0) return;
-  _lyricsDlQueueTimer = setTimeout(processLyricsDlQueue, 10000);
-}
-
-async function processLyricsDlQueue() {
-  _lyricsDlQueueTimer = null;
-  if (!state.autoLyricsDl || !hasFSA) return;
-  if (state.playlist.length === 0) return;
-  // v10 改善3: duration>0の曲を優先。同一グループ内は元の順序を維持。
-  const noLyrics = state.playlist.filter(t => !t.hasLyrics && !t.lyricsDisabled); // v11b: 無効化曲をスキップ
-  if (noLyrics.length === 0) return;
-  const withDuration    = noLyrics.filter(t => t.duration > 0);
-  const withoutDuration = noLyrics.filter(t => t.duration === 0);
-  const ordered = [...withDuration, ...withoutDuration];
-  // _lyricsDlQueuePosはordered配列のインデックス
-  if (_lyricsDlQueuePos >= ordered.length) { _lyricsDlQueuePos = 0; return; }
-  const track = ordered[_lyricsDlQueuePos];
-  _lyricsDlQueuePos++;
-  await autoDownloadLyrics(track).catch(()=>{});
-  scheduleLyricsDlQueue();
-}
-
-function resetLyricsDlQueue() {
-  _lyricsDlQueuePos = 0;
-  if (_lyricsDlQueueTimer) { clearTimeout(_lyricsDlQueueTimer); _lyricsDlQueueTimer = null; }
-}
-
-// ===== v9p: 歌詞自動DL機能 =====
-let _lastLyricsDlTime = 0;
-let _lyricsDlStatusTimer = null;
-
-function showLyricsDlStatus(msg, autoHideMs = 0) {
-  const el = document.getElementById('lyrics-dl-status');
-  if (!el) return;
-  el.textContent = msg;
-  el.style.display = 'block';
-  if (_lyricsDlStatusTimer) clearTimeout(_lyricsDlStatusTimer);
-  if (autoHideMs > 0) {
-    _lyricsDlStatusTimer = setTimeout(() => {
-      el.style.display = 'none';
-      _lyricsDlStatusTimer = null;
-    }, autoHideMs);
-  }
-}
-
-// v10 改善4: fetchLrclibの戻り値を{lyrics, artistName, trackName}形式に変更
-async function fetchLrclib(title, artist) {
-  // まず完全一致
-  try {
-    const url = `https://lrclib.net/api/get?track_name=${encodeURIComponent(title)}&artist_name=${encodeURIComponent(artist)}`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const data = await res.json();
-      if (data.syncedLyrics) return { lyrics: data.syncedLyrics, artistName: data.artistName || artist, trackName: data.trackName || title };
-    }
-  } catch(e) {}
-  // 検索にフォールバック
-  try {
-    const params = new URLSearchParams({ track_name: title });
-    if (artist) params.set('artist_name', artist);
-    const url2 = `https://lrclib.net/api/search?${params.toString()}`;
-    const res2 = await fetch(url2);
-    if (res2.ok) {
-      const list = await res2.json();
-      // v11b: アーティスト名・曲名の類似度チェック
-      const normStr = s => (s||'').toLowerCase().replace(/[^\w\u3000-\u9fff\uff00-\uffef]/g,'').trim();
-      const normTitle = normStr(title);
-      const normArtist = normStr(artist);
-      const hit = list.find(x => {
-        if (!x.syncedLyrics) return false;
-        const xt = normStr(x.trackName);
-        const xa = normStr(x.artistName);
-        // 曲名一致チェック（一方が他方を含む）
-        if (normTitle && xt && !xt.includes(normTitle) && !normTitle.includes(xt)) return false;
-        // アーティスト一致チェック（一方が他方を含む、または片方が空）
-        if (normArtist && xa && !xa.includes(normArtist) && !normArtist.includes(xa)) return false;
-        return true;
-      });
-      if (hit) return { lyrics: hit.syncedLyrics, artistName: hit.artistName || artist, trackName: hit.trackName || title };
-    }
-  } catch(e) {}
-  return null;
-}
-
-function cleanTitle(str) {
-  return str.replace(/\(.*?\)/g,'').replace(/\[.*?\]/g,'')
-            .replace(/feat\..*$/i,'').replace(/\s+/g,' ').trim();
-}
-function cleanArtist(str) {
-  return str.replace(/feat\..*$/i,'').replace(/&.*$/,'').trim();
-}
-
-async function saveLrcFile(track, lrcText) {
-  const rootEntry = state.rootFolders.find(f => f.folderPath === track.rootFolder);
-  if (!rootEntry || !rootEntry.directoryHandle) throw new Error('directoryHandle なし');
-  // v10e: 書き込み前にreadwriteパーミッションを確認・取得
-  const perm = await rootEntry.directoryHandle.requestPermission({ mode: 'readwrite' });
-  if (perm !== 'granted') throw new Error('書き込み許可が得られませんでした');
-  const parts = track.path.split('/');
-  const fileName = parts[parts.length - 1];
-  const lrcFileName = fileName.replace(/\.[^.]+$/, '.lrc');
-  let dirHandle = rootEntry.directoryHandle;
-  for (let i = 0; i < parts.length - 1; i++) {
-    dirHandle = await dirHandle.getDirectoryHandle(parts[i]);
-  }
-  const fileHandle = await dirHandle.getFileHandle(lrcFileName, { create: true });
-  const writable = await fileHandle.createWritable();
-  await writable.write(new Blob([lrcText], { type: 'text/plain; charset=utf-8' }));
-  await writable.close();
-}
-
-function updateLyricsIconInLibrary(cacheKey) {
-  const row = document.querySelector(`.lib-track-row[data-cache-key="${CSS.escape(cacheKey)}"]`);
-  if (!row) return;
-  if (!row.querySelector('.lib-lyrics-icon')) {
-    const icon = document.createElement('span');
-    icon.className = 'lib-lyrics-icon';
-    icon.title = '歌詞あり';
-    icon.textContent = '♪';
-    const titleSpan = row.querySelector('.lib-track-name');
-    if (titleSpan) titleSpan.append(icon);
-  }
-}
-
-// v10: 歌詞長さ照合閾値（改善1）
-const LYRICS_DL_DURATION_THRESHOLD = 30; // 秒
-
-// v10: 改善1 - syncedLyricsの最終タイムスタンプを取得
-function getLrcLastTimestamp(syncedLyrics) {
-  const lines = syncedLyrics.split(/\r?\n/);
-  let last = -1;
-  const timeReg = /\[(\d{1,3}):(\d{2})(?:[.:](\d+))?\]/;
-  for (const line of lines) {
-    const m = timeReg.exec(line);
-    if (m) {
-      const sub = m[3] || '0';
-      const subSec = sub.length <= 2 ? parseInt(sub) / 100 : parseInt(sub) / 1000;
-      const t = parseInt(m[1]) * 60 + parseInt(m[2]) + subSec;
-      if (t > last) last = t;
-    }
-  }
-  return last;
-}
-
-// v10: NEWバッジ管理（アプリ再起動で忘れる）
-const newLyricsCacheKeys = new Set();
-
-// v11b: 歌詞無効化処理
-async function onDisableLyrics(track, plIdx) {
-  const msg = t('disableLyricsConfirm');
-  if (!confirm(msg)) return;
-  try {
-    await saveLrcFile(track, '');
-    track.hasLyrics = false;
-    track.lyricsDisabled = true;
-    const src = state.allFiles.find(f => f.cacheKey === track.cacheKey);
-    if (src) { src.hasLyrics = false; src.lyricsDisabled = true; }
-    if (db) {
-      try {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        const req = tx.objectStore(DB_STORE).get(track.cacheKey);
-        req.onsuccess = e => {
-          const rec = e.target.result;
-          if (rec) { rec.hasLyrics = false; rec.lyricsDisabled = true; tx.objectStore(DB_STORE).put(rec); }
-        };
-      } catch(e) {}
-    }
-    delete state.lrcFileMap[track.cacheKey];
-    const row = document.querySelector(`.lib-track-row[data-cache-key="${CSS.escape(track.cacheKey)}"]`);
-    if (row) {
-      const nameEl = row.querySelector('.lib-track-name');
-      if (nameEl) {
-        const oldIcon = nameEl.querySelector('.lib-lyrics-icon, .lib-lyrics-disabled-icon, #lyrics-icon-badge');
-        if (oldIcon) oldIcon.remove();
-        const newIcon = document.createElement('span');
-        newIcon.className = 'lib-lyrics-disabled-icon';
-        newIcon.title = '歌詞無効化';
-        newIcon.textContent = '♪';  // v11.02: BUG-C ♩→♪グレー
-        nameEl.appendChild(newIcon);
-      }
-    }
-    const panel = document.getElementById('playlist-panel');
-    const plItem = panel ? panel.querySelector(`.playlist-item[data-index="${plIdx}"]`) : null;
-    if (plItem) {
-      const lyrEl = plItem.querySelector('.pl-lyrics');
-      if (lyrEl) { lyrEl.textContent = '♪'; lyrEl.className = 'pl-lyrics pl-lyrics-disabled'; }  // v11.02: BUG-C ♩→♪グレー
-      const disBtn = plItem.querySelector('.pl-disable-btn');
-      if (disBtn) { disBtn.textContent = ''; disBtn.style.display = 'none'; }
-    }
-    if (state.currentIndex === plIdx) {
-      state.currentLyrics = null;
-      state.currentTrackHasLyrics = false;
-      if (state.lyricsOn) showNoLyricsMessage();
-      updateLyricsToggleBtn();
-    }
-    showToast(t('disableLyricsDone'));
-  } catch(e) {
-    showToast(t('lyricsDlFailed') + ': ' + (e.message || e));
-  }
-}
-
-async function autoDownloadLyrics(track) {
-  _lastLyricsDlTime = Date.now();
-  const title = track.title || '';
-  const artist = track.artist || '';
-  showLyricsDlStatus(t('lyricsDlSearching'));
-  let result = null;
-  // v10 改善3: duration>0の曲を優先（この関数は1曲ずつ呼ばれるため判定不要。キュー側で制御）
-  // フォールバック3段階（改善4: fetchLrclibの戻り値はオブジェクト）
-  result = await fetchLrclib(title, artist);
-  if (!result) result = await fetchLrclib(cleanTitle(title), cleanArtist(artist));
-  if (!result) result = await fetchLrclib(title, '');
-  if (!result) {
-    showLyricsDlStatus(t('lyricsDlNotFound'), 3000);
-    return;
-  }
-  const { lyrics: syncedLyrics, artistName, trackName } = result;
-  // v10 改善1: duration照合（duration>0の場合のみ）
-  if (track.duration > 0) {
-    const lrcLast = getLrcLastTimestamp(syncedLyrics);
-    if (lrcLast > 0 && Math.abs(lrcLast - track.duration) >= LYRICS_DL_DURATION_THRESHOLD) {
-      showLyricsDlStatus(t('lyricsDlLengthMismatch'), 3000);
-      return;
-    }
-  }
-  // v10 改善4: lrcファイル先頭にメタ情報行を追加
-  const metaLine = `[00:00.00] ${artistName} / ${trackName}\n`;
-  const finalLyrics = metaLine + syncedLyrics;
-  try {
-    await saveLrcFile(track, finalLyrics);
-    showLyricsDlStatus(t('lyricsDlFound'), 3000);
-    track.hasLyrics = true;
-    if (db) {
-      try {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        const req = tx.objectStore(DB_STORE).get(track.cacheKey);
-        req.onsuccess = e => { const rec=e.target.result; if(rec){rec.hasLyrics=true;tx.objectStore(DB_STORE).put(rec);} };
-      } catch(e) {}
-    }
-    state.lrcFileMap[track.cacheKey] = finalLyrics;
-    // v11.02: BUG-E ガード: 現在再生中の曲の場合のみinitLyricsForTrackを呼ぶ
-    if (state.lyricsOn && state.currentTrack && state.currentTrack.cacheKey === track.cacheKey) {
-      initLyricsForTrack(track);
-    }
-    // v10: NEWバッジ追加
-    newLyricsCacheKeys.add(track.cacheKey);
-    updateLyricsIconInLibrary(track.cacheKey);
-    updateNewBadgeInLibrary(track.cacheKey);
-    // 再生リストパネルの♪マーク・NEWバッジも即時反映
-    const plIdx = state.playlist.findIndex(t => t.cacheKey === track.cacheKey);
-    if (plIdx >= 0) {
-      const panel = document.getElementById('playlist-panel');
-      const plItem = panel ? panel.querySelector(`.playlist-item[data-index="${plIdx}"]`) : null;
-      if (plItem) {
-        const lyrEl = plItem.querySelector('.pl-lyrics');
-        if (lyrEl) lyrEl.textContent = '♪';
-        // NEWバッジ
-        if (!plItem.querySelector('.pl-new-badge')) {
-          const nb = document.createElement('span');
-          nb.className = 'pl-new-badge';
-          nb.textContent = 'NEW';
-          lyrEl ? lyrEl.after(nb) : plItem.appendChild(nb);
-        }
-        // v11.02: BUG-B 🚫ボタンが未追加なら追加する
-        if (!plItem.querySelector('.pl-disable-btn')) {
-          const plTrack = state.playlist[plIdx];
-          const disBtn = createDisableLyricsBtn(plTrack, plIdx);
-          plItem.appendChild(disBtn);
-        } else {
-          const disBtn = plItem.querySelector('.pl-disable-btn');
-          disBtn.textContent = '🚫';
-          disBtn.title = '歌詞を無効化';
-          disBtn.style.display = 'inline';
-        }
-      }
-    }
-  } catch(e) {
-    const msg = e && e.message ? e.message : String(e);
-    showLyricsDlStatus(t('lyricsDlFailed') + ': ' + msg); // v11b: null-safe エラーメッセージ
-  }
-}
-
-// v10: NEWバッジをライブラリ行に追加
-function updateNewBadgeInLibrary(cacheKey) {
-  const row = document.querySelector(`.lib-track-row[data-cache-key="${CSS.escape(cacheKey)}"]`);
-  if (!row) return;
-  if (!row.querySelector('.lib-new-badge')) {
-    const nb = document.createElement('span');
-    nb.className = 'lib-new-badge';
-    nb.textContent = 'NEW';
-    const nameSpan = row.querySelector('.lib-track-name');
-    if (nameSpan) nameSpan.appendChild(nb);
   }
 }
 
@@ -3526,9 +3149,6 @@ function showViz() {
   document.getElementById('lyrics-display').style.display = 'none';
   document.getElementById('viz').style.display = 'block';
   document.getElementById('lyrics-controls').style.display = 'none';
-  // v10 改善2: スペクトラム表示時はリセットボタン非表示
-  const resetBtn = document.getElementById('lyrics-reset-btn');
-  if (resetBtn) resetBtn.style.display = 'none';
   // v9m: 切り替えボタンの表示を更新
   updateLyricsToggleBtn();
 }
@@ -3561,9 +3181,6 @@ function showLyricsDisplay(parsed) {
     // タイミング調整スライダーは非同期歌詞では非表示
     document.getElementById('lyrics-offset-slider').parentElement.style.display = 'none';
   }
-  // v10 改善2: 歌詞リセットボタンは歌詞表示中のみ表示
-  const resetBtn = document.getElementById('lyrics-reset-btn');
-  if (resetBtn) resetBtn.style.display = 'inline-block';
   // v9m: 切り替えボタンの表示を更新
   updateLyricsToggleBtn();
 }
@@ -3618,25 +3235,7 @@ function showNoLyricsMessage() {
   ld.innerHTML = `<div style="font-size:13px;color:var(--text-hint);text-align:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);">${t('noLyricsMsg')}</div>`;
   ld.style.display = 'block';
   document.getElementById('viz').style.display = 'none';
-  // リセットボタンは歌詞がない場合は非表示
-  const resetBtn = document.getElementById('lyrics-reset-btn');
-  if (resetBtn) resetBtn.style.display = 'none';
 }
-
-// v9p: lyrics-dl-btn クリックハンドラ
-document.getElementById('lyrics-dl-btn').addEventListener('click', () => {
-  state.autoLyricsDl = !state.autoLyricsDl;
-  const btn = document.getElementById('lyrics-dl-btn');
-  btn.classList.toggle('active', state.autoLyricsDl);
-  btn.textContent = state.autoLyricsDl ? t('lyricsDlOn') : t('lyricsDlOff');
-  // v9p2: キューの開始/停止を制御
-  if (state.autoLyricsDl && hasFSA && state.playlist.length > 0) {
-    resetLyricsDlQueue();
-    startLyricsDlQueue();
-  } else {
-    resetLyricsDlQueue();
-  }
-});
 
 // v9p: lyrics-toggle-btn クリックハンドラ（一本化・新仕様）
 document.getElementById('lyrics-toggle-btn').addEventListener('click', () => {
@@ -3655,46 +3254,6 @@ document.getElementById('lyrics-toggle-btn').addEventListener('click', () => {
     }
   }
   updateLyricsToggleBtn();
-});
-
-// v10 改善2: 歌詞リセットボタン
-document.getElementById('lyrics-reset-btn').addEventListener('click', async () => {
-  const track = state.playlist[state.currentIndex];
-  if (!track) return;
-  const msg = t('resetLyricsConfirm');
-  if (!confirm(msg)) return;
-  try {
-    // 空ファイルで上書き（再DL防止のためファイルは残す）
-    await saveLrcFile(track, '');
-    track.hasLyrics = false;
-    // メモリ・IndexedDB・lrcFileMap更新
-    delete state.lrcFileMap[track.cacheKey];
-    if (db) {
-      try {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        const req = tx.objectStore(DB_STORE).get(track.cacheKey);
-        req.onsuccess = e => { const rec=e.target.result; if(rec){rec.hasLyrics=false;tx.objectStore(DB_STORE).put(rec);} };
-      } catch(e) {}
-    }
-    // ライブラリの♪アイコン除去
-    const row = document.querySelector(`.lib-track-row[data-cache-key="${CSS.escape(track.cacheKey)}"]`);
-    if (row) {
-      const icon = row.querySelector('.lib-lyrics-icon, #lyrics-icon-badge');
-      if (icon) icon.remove();
-    }
-    // 再生リストの♪マーク除去
-    const plIdx = state.playlist.findIndex(t => t.cacheKey === track.cacheKey);
-    if (plIdx >= 0) {
-      const plItem = document.querySelector(`.playlist-item[data-index="${plIdx}"]`);
-      if (plItem) { const lyrEl = plItem.querySelector('.pl-lyrics'); if (lyrEl) lyrEl.textContent = ''; }
-    }
-    state.currentLyrics = null;
-    state.currentTrackHasLyrics = false;
-    showViz();
-    updateLyricsToggleBtn();
-  } catch(e) {
-    showToast('リセット失敗: ' + (e.message || e));
-  }
 });
 
 // V9: 歌詞オフセットスライダー

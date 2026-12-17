@@ -286,13 +286,6 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 /* v10: 歌詞アイコンバッジ色統一（全てオレンジ短音符） */
 #lyrics-icon-badge, .lib-lyrics-icon { font-size: 9px; color: var(--accent); margin-left: 2px; vertical-align: middle; }
 .pl-lyrics { color: var(--accent); font-size: 10px; flex-shrink: 0; }
-#lyrics-dl-btn { background: none; border: 0.5px solid var(--border-strong); color: var(--text-hint); font-size: 10px; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-family: var(--font); flex-shrink: 0; white-space: nowrap; }
-#lyrics-dl-btn.active { color: var(--accent); border-color: var(--accent-dark); }
-/* v10: NEWバッジ */
-.lib-new-badge, .pl-new-badge { font-size: 9px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 3px; padding: 0px 3px; margin-left: 3px; vertical-align: middle; line-height: 1.5; }
-/* v10: 歌詞リセットボタン */
-#lyrics-reset-btn { background: none; border: 0.5px solid var(--border-strong); color: var(--text-hint); font-size: 10px; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-family: var(--font); flex-shrink: 0; white-space: nowrap; display: none; }
-#lyrics-reset-btn:hover { color: #ff6b6b; border-color: #5a1a1a; }
 
 /* v10b: プレイリストスロットパネル */
 #btn-playlist { background: none; border: 0.5px solid var(--border-strong); color: var(--text-secondary); font-size: 11px; padding: 3px 8px; border-radius: 4px; cursor: pointer; font-family: var(--font); white-space: nowrap; margin-right: 4px; }
@@ -362,12 +355,3 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .lib-lyrics-disabled-icon { font-size: 9px; color: #777777; margin-left: 2px; vertical-align: middle; }
 .pl-lyrics-disabled { color: #777777; }
 
-/* v11b: 再生リスト 無効化ボタン */
-.pl-disable-btn {
-  font-size: 10px;
-  cursor: pointer;
-  flex-shrink: 0;
-  opacity: 0.4;
-  margin-left: 2px;
-}
-.pl-disable-btn:hover { opacity: 1.0; }

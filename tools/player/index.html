@@ -391,6 +391,60 @@ const I18N = {
     footAbout: 'MOMO Player について',
     footDesc: 'MOMO Player は、パソコン内の HDD にある音楽ファイルをブラウザだけで直接再生できる音楽プレイヤーです。アプリのインストールや会員登録は不要で、大規模なライブラリ管理・歌詞表示・同期歌詞 (.lrc) 表示に対応しています。',
     footTop: 'MOMO Works トップ', footGames: 'ゲーム一覧', footTools: 'ツール一覧',
+    // v12.05 段6: 直書きをなくすために足したキー（{名前} は tf() で埋める）
+    noPlayInBrowser: 'このブラウザでは再生できません',
+    enumerating: 'ファイルを列挙しています… {n}件',
+    errFolderEnum: 'フォルダ列挙エラー [{path}]: {msg}',
+    errTagParse: 'タグ解析エラー [{path}]: {msg}',
+    errDbSave: 'DB保存エラー [key={key}]: {msg}',
+    errDuration: '再生時間取得エラー [{path}]',
+    diffUnsupported: '差分更新はFile System Access API対応ブラウザ（Chrome等）のみ利用可能です',
+    lyricsScanning: '歌詞をスキャン中...',
+    lyricsScanDone: '歌詞スキャン完了 ({n}件更新)',
+    dbResetConfirm: 'ライブラリデータをすべて削除してリセットします。元に戻せません。続けますか？',
+    dbResetDone: 'DBをリセットしました',
+    folderAlreadyRegistered: 'このフォルダは既に登録済みです',
+    importing: '📂 {name} を取り込んでいます…',
+    errStatus: '❌ エラー: {msg}',
+    errFolderAdd: 'フォルダ追加エラー: {msg}',
+    updating: '🔄 {name} を更新しています…',
+    diffChecking: '🔍 {name} を差分確認中…',
+    errDiffScan: '差分更新 走査エラー [{path}]: {msg}',
+    diffUpdating: '⚡ 差分更新中: {name} ({i}/{n})',
+    diffDone: '差分更新完了: {n}件更新',
+    diffNoChange: '差分更新完了: 変更なし',
+    errFileGet: 'ファイル取得エラー [{path}]: {msg}',
+    readingTags: 'タグ情報を読み込み中… {i}/{n}件',
+    errFolderScan: 'フォルダ走査エラー [{path}]: {msg}',
+    durationLoading: '再生時間をバックグラウンドで取得中... ({n}件)',
+    hasLyricsTitle: '歌詞あり',
+    lyricsDisabledTitle: '歌詞なし（空の .lrc）',
+    errLibRender: 'ライブラリ描画エラー [{path}]: {msg}',
+    errUrlResolve: '再生URLの解決中にエラーが発生しました [{path}]: {msg}',
+    errNoUrl: '再生URLを取得できません [{path}]',
+    errPlayback: '再生エラー [{path}]: {msg}',
+    errFileResolve: 'ファイル解決エラー [{path}]: {msg}',
+    lrcMissing: '歌詞ファイルが見つかりません。「♪ 歌詞スキャン」で歌詞の印を更新してください。',
+    searching: '検索中…',
+    searchingN: '検索中… {n}件',
+    searchZero: '0件',
+    importDone: '{n}件読み込み完了',
+    timerStartInvalid: '開始時刻の形式が正しくありません (例: 7:30)',
+    timerEndInvalid: '終了時刻の形式が正しくありません (例: 8:00)',
+    timerSet: 'タイマー設定: {range}',
+    timerRangeSep: '〜',
+    sleepMin: '{n}分',
+    sleepStopped: 'スリープタイマー: 停止しました',
+    sleepCancelled: 'スリープタイマーをキャンセルしました',
+    sleepInvalid: '分数を正しく入力してください',
+    sleepSet: 'スリープタイマー: {n}分後に停止',
+    playlistSaved: 'プレイリスト{i}を保存しました（{n}件）',
+    playlistCleared: 'プレイリスト{i}を消去しました',
+    playlistSlotName: 'プレイリスト{i}',
+    playlistNamed: '「{name}」',
+    playlistRestoredMsg: '{slot}を復元しました（アーティスト{a}・アルバム{b}・曲{c}）',
+    playlistMissingMsg: '（{n}曲は見つかりませんでした）',
+    noMusicFiles: '⚠ 音楽ファイルが見つかりません。「ライブラリ管理」→「フォルダを追加」で再取込してください。',
   },
   en: {
     libraryManagement: 'Library Management', addFolder: '+ Add Folder', deleteFolder: 'Delete',
@@ -435,6 +489,60 @@ const I18N = {
     footAbout: 'About MOMO Player',
     footDesc: 'MOMO Player is a browser-based music player that plays audio files directly from your local HDD. No installation or sign-up is required, and it supports large library management, lyrics display, and synchronized lyrics (.lrc).',
     footTop: 'MOMO Works Home', footGames: 'Games', footTools: 'Tools',
+    // v12.05 段6: 直書きをなくすために足したキー（{名前} は tf() で埋める）
+    noPlayInBrowser: "Can't play in this browser",
+    enumerating: 'Listing files… {n}',
+    errFolderEnum: 'Folder listing error [{path}]: {msg}',
+    errTagParse: 'Tag parse error [{path}]: {msg}',
+    errDbSave: 'DB save error [key={key}]: {msg}',
+    errDuration: 'Duration read error [{path}]',
+    diffUnsupported: 'Diff update needs a browser with the File System Access API (Chrome etc.)',
+    lyricsScanning: 'Scanning lyrics...',
+    lyricsScanDone: 'Lyrics scan complete ({n} updated)',
+    dbResetConfirm: 'Delete all library data and reset? This cannot be undone.',
+    dbResetDone: 'DB reset complete',
+    folderAlreadyRegistered: 'Folder already registered',
+    importing: '📂 Importing {name}…',
+    errStatus: '❌ Error: {msg}',
+    errFolderAdd: 'Add folder error: {msg}',
+    updating: '🔄 Updating {name}…',
+    diffChecking: '🔍 Checking {name} for changes…',
+    errDiffScan: 'Diff update scan error [{path}]: {msg}',
+    diffUpdating: '⚡ Updating changes: {name} ({i}/{n})',
+    diffDone: 'Diff update complete: {n} updated',
+    diffNoChange: 'Diff update complete: no changes',
+    errFileGet: 'File read error [{path}]: {msg}',
+    readingTags: 'Reading tags… {i}/{n}',
+    errFolderScan: 'Folder scan error [{path}]: {msg}',
+    durationLoading: 'Reading durations in the background... ({n})',
+    hasLyricsTitle: 'Has lyrics',
+    lyricsDisabledTitle: 'No lyrics (empty .lrc)',
+    errLibRender: 'Library render error [{path}]: {msg}',
+    errUrlResolve: 'Error while resolving the playback URL [{path}]: {msg}',
+    errNoUrl: 'Cannot get the playback URL [{path}]',
+    errPlayback: 'Playback error [{path}]: {msg}',
+    errFileResolve: 'File resolve error [{path}]: {msg}',
+    lrcMissing: 'Lyrics file not found. Use \'♪ Scan Lyrics\' to refresh the lyrics marks.',
+    searching: 'Searching…',
+    searchingN: 'Searching… {n}',
+    searchZero: '0 hits',
+    importDone: '{n} loaded',
+    timerStartInvalid: 'Invalid start time format (e.g. 7:30)',
+    timerEndInvalid: 'Invalid end time format (e.g. 8:00)',
+    timerSet: 'Timer set: {range}',
+    timerRangeSep: '-',
+    sleepMin: '{n}m',
+    sleepStopped: 'Sleep timer: stopped',
+    sleepCancelled: 'Sleep timer cancelled',
+    sleepInvalid: 'Enter a valid number of minutes',
+    sleepSet: 'Sleep timer set: {n} min',
+    playlistSaved: 'Playlist {i} saved ({n} items)',
+    playlistCleared: 'Playlist {i} cleared',
+    playlistSlotName: 'Playlist {i}',
+    playlistNamed: '\'{name}\'',
+    playlistRestoredMsg: '{slot} restored ({a} artists・{b} albums・{c} tracks)',
+    playlistMissingMsg: ' ({n} tracks not found)',
+    noMusicFiles: '⚠ No music files found. Re-import with \'Library Management\' → \'Add Folder\'.',
   },
   zh: {
     libraryManagement: '音乐库管理', addFolder: '＋ 添加文件夹', deleteFolder: '删除',
@@ -478,6 +586,60 @@ const I18N = {
     footAbout: '关于 MOMO Player',
     footDesc: 'MOMO Player 是一款仅用浏览器即可直接播放本地 HDD 中音乐文件的音乐播放器。无需安装应用、无需注册，支持大规模音乐库管理、歌词显示以及同步歌词 (.lrc)。',
     footTop: 'MOMO Works 首页', footGames: '游戏列表', footTools: '工具列表',
+    // v12.05 段6: 直書きをなくすために足したキー（{名前} は tf() で埋める）
+    noPlayInBrowser: '此浏览器无法播放',
+    enumerating: '正在列出文件… {n} 个',
+    errFolderEnum: '文件夹列举错误 [{path}]: {msg}',
+    errTagParse: '标签解析错误 [{path}]: {msg}',
+    errDbSave: '数据库保存错误 [key={key}]: {msg}',
+    errDuration: '时长读取错误 [{path}]',
+    diffUnsupported: '差异更新仅适用于支持 File System Access API 的浏览器（Chrome 等）',
+    lyricsScanning: '扫描歌词中...',
+    lyricsScanDone: '歌词扫描完成（更新 {n} 首）',
+    dbResetConfirm: '删除所有音乐库数据并重置？此操作无法撤销。',
+    dbResetDone: '数据库已重置',
+    folderAlreadyRegistered: '文件夹已注册',
+    importing: '📂 正在导入 {name}…',
+    errStatus: '❌ 错误: {msg}',
+    errFolderAdd: '添加文件夹错误: {msg}',
+    updating: '🔄 正在更新 {name}…',
+    diffChecking: '🔍 正在检查 {name} 的变化…',
+    errDiffScan: '差异更新扫描错误 [{path}]: {msg}',
+    diffUpdating: '⚡ 差异更新中: {name} ({i}/{n})',
+    diffDone: '差异更新完成：更新 {n} 首',
+    diffNoChange: '差异更新完成：无变化',
+    errFileGet: '文件读取错误 [{path}]: {msg}',
+    readingTags: '正在读取标签… {i}/{n}',
+    errFolderScan: '文件夹扫描错误 [{path}]: {msg}',
+    durationLoading: '正在后台读取时长...（{n} 首）',
+    hasLyricsTitle: '有歌词',
+    lyricsDisabledTitle: '无歌词（空 .lrc）',
+    errLibRender: '音乐库显示错误 [{path}]: {msg}',
+    errUrlResolve: '解析播放 URL 时出错 [{path}]: {msg}',
+    errNoUrl: '无法获取播放 URL [{path}]',
+    errPlayback: '播放错误 [{path}]: {msg}',
+    errFileResolve: '文件解析错误 [{path}]: {msg}',
+    lrcMissing: '找不到歌词文件。请用「♪ 歌词扫描」更新歌词标记。',
+    searching: '搜索中…',
+    searchingN: '搜索中… {n} 条',
+    searchZero: '0 条',
+    importDone: '已读取 {n} 首',
+    timerStartInvalid: '开始时间格式错误（例：7:30）',
+    timerEndInvalid: '结束时间格式错误（例：8:00）',
+    timerSet: '定时器已设定: {range}',
+    timerRangeSep: '-',
+    sleepMin: '{n}分',
+    sleepStopped: '定时关闭：已停止',
+    sleepCancelled: '定时关闭已取消',
+    sleepInvalid: '请输入有效的分钟数',
+    sleepSet: '定时关闭: {n} 分钟后',
+    playlistSaved: '播放列表 {i} 已保存（{n} 项）',
+    playlistCleared: '播放列表 {i} 已清除',
+    playlistSlotName: '播放列表 {i}',
+    playlistNamed: '\'{name}\'',
+    playlistRestoredMsg: '{slot}已恢复 ({a} 艺术家・{b} 专辑・{c} 曲目)',
+    playlistMissingMsg: '（{n} 首歌曲未找到）',
+    noMusicFiles: '⚠ 找不到音乐文件。请通过「音乐库管理」→「添加文件夹」重新导入。',
   },
 };
 // 案件⑦: 言語の「判定 / モード取得 / 切替(保存ルール)」は共通ルーチン MomoLang(/momo/lib/momo-lang/momo-lang.js)に集約。
@@ -500,10 +662,20 @@ function t(key) {
   if (currentLang === 'cat') return catSpeak(key);
   return (I18N[currentLang]||I18N.ja)[key] || (I18N.ja)[key] || key;
 }
+// v12.05 段6: {名前} の入った文を引いて埋める。例 tf('errPlayback', {path, msg})
+//   CAT（猫語）では猫の言葉になるが、エラーの手がかり（path・msg）は後ろに残す
+function tf(key, vars = {}) {
+  if (currentLang === 'cat') {
+    const hint = [vars.path, vars.name, vars.msg].filter(v => v !== undefined && v !== '').join(' ');
+    return catSpeak(key) + (hint ? ' [' + hint + ']' : '');
+  }
+  return t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+}
 // v11: CAT（猫語）モード — キーに応じた語彙をランダムに返す
 function catSpeak(key) {
   const errorKeys = ['pwError','noRoomError','fullRoomError','kicked',
                      'createErrorEmpty','privateIdRequired'];
+  if (/^err/.test(key) || ['lrcMissing','noMusicFiles','timerStartInvalid','timerEndInvalid','sleepInvalid','noPlayInBrowser'].includes(key)) errorKeys.push(key);
   const calmKeys  = ['connecting','reconnecting','waitingGuest','waitingStart'];
   let vocab;
   if (catBase === 'en') {
@@ -978,7 +1150,7 @@ function applyFormatFilterStyles() {
     if (!label || !cb) return;
     if (!supported) {
       label.classList.add('no-playback');
-      label.title = 'このブラウザでは再生できません';
+      label.title = t('noPlayInBrowser');
       // チェックボックスの初期値をOFFに設定
       cb.checked = false;
       state.formatFilter[fmt] = false;
@@ -1304,7 +1476,7 @@ async function collectFilesFromHandle(dirHandle, basePath='', countRef={n:0}, lr
           results.push({ handle, path: entryPath, name });
           countRef.n++;
           if (countRef.n % 10 === 0 || countRef.n <= 10) {
-            loadStatus.textContent = `ファイルを列挙しています… ${countRef.n}件`;
+            loadStatus.textContent = tf('enumerating', {n: countRef.n});
             await new Promise(r => setTimeout(r, 0));
           }
         } else if (/\.lrc$/i.test(name)) {
@@ -1317,7 +1489,7 @@ async function collectFilesFromHandle(dirHandle, basePath='', countRef={n:0}, lr
       }
     }
   } catch(e) {
-    addErrorLog(`フォルダ列挙エラー [${basePath||'/'}]: ${e.message||e}`);
+    addErrorLog(tf('errFolderEnum', {path: basePath||'/', msg: e.message||e}));
     console.warn('列挙エラー:', basePath, e);
   }
   return results;
@@ -1467,7 +1639,7 @@ async function readFileMeta(fileObj, pathOverride) {
     }
     // wav/wave: タグなし → フォルダ名・ファイル名で補完（既存動作維持）
   } catch(e) {
-    addErrorLog(`タグ解析エラー [${path}]: ${e.message||e}`);
+    addErrorLog(tf('errTagParse', {path, msg: e.message||e}));
   }
 
   let artBlob = null;
@@ -1524,7 +1696,7 @@ async function saveToCache(trackObj) {
       await artPut({ albumKey, artData: trackObj.artData, cachedAt: Date.now() });
     }
   } catch(e) {
-    addErrorLog(`DB保存エラー [key=${trackObj.cacheKey}]: ${e.message||e}`);
+    addErrorLog(tf('errDbSave', {key: trackObj.cacheKey, msg: e.message||e}));
   }
 }
 
@@ -1546,7 +1718,7 @@ function loadDurationBg(trackObj) {
       resolve();
     };
     tmp.onerror = () => {
-      addErrorLog(`再生時間取得エラー [${trackObj.path}]`);
+      addErrorLog(tf('errDuration', {path: trackObj.path}));
       resolve();
     };
     setTimeout(resolve, 5000);
@@ -1716,7 +1888,7 @@ document.getElementById('lmp-update-btn').addEventListener('click', onUpdateLibr
 const lmpDiffBtn = document.getElementById('lmp-diff-btn');
 if (!hasFSA) {
   lmpDiffBtn.disabled = true;
-  lmpDiffBtn.title = '差分更新はFile System Access API対応ブラウザ（Chrome等）のみ利用可能です';
+  lmpDiffBtn.title = t('diffUnsupported');
 }
 lmpDiffBtn.addEventListener('click', () => { closeLibraryPanel(); onDiffUpdate(); });
 
@@ -1724,7 +1896,7 @@ lmpDiffBtn.addEventListener('click', () => { closeLibraryPanel(); onDiffUpdate()
 document.getElementById('lmp-lyrics-scan-btn').addEventListener('click', async () => {
   closeLibraryPanel();
   if (!hasFSA || state.rootFolders.length === 0) return;
-  showToast(currentLang === 'en' ? 'Scanning lyrics...' : currentLang === 'zh' ? '扫描歌词中...' : '歌詞をスキャン中...');
+  showToast(t('lyricsScanning'));
   // 全フォルダから .lrc を収集し直す
   const newLrcTextMap = {};
   for (const folder of state.rootFolders) {
@@ -1780,14 +1952,10 @@ document.getElementById('lmp-lyrics-scan-btn').addEventListener('click', async (
   if (state.currentIndex >= 0 && state.currentIndex < state.playlist.length) {
     initLyricsForTrack(state.playlist[state.currentIndex]);
   }
-  showToast((currentLang === 'en' ? 'Lyrics scan complete' : currentLang === 'zh' ? '歌词扫描完成' : '歌詞スキャン完了') + ` (${changed}件更新)`);
+  showToast(tf('lyricsScanDone', {n: changed}));
 });
 document.getElementById('lmp-reset-btn').addEventListener('click', async () => {
-  const msg = currentLang === 'en'
-    ? 'Delete all library data and reset? This cannot be undone.'
-    : currentLang === 'zh'
-    ? '删除所有音乐库数据并重置？此操作无法撤销。'
-    : 'ライブラリデータをすべて削除してリセットします。元に戻せません。続けますか？';
+  const msg = t('dbResetConfirm');
   if (!confirm(msg)) return;
   closeLibraryPanel();
   // localStorageクリア
@@ -1820,7 +1988,7 @@ document.getElementById('lmp-reset-btn').addEventListener('click', async () => {
   document.getElementById('playlist-panel').innerHTML = '';
   const _ls3 = document.getElementById('load-status');
   if (_ls3) _ls3.textContent = '';
-  showToast(currentLang === 'en' ? 'DB reset complete' : currentLang === 'zh' ? '数据库已重置' : 'DBをリセットしました');
+  showToast(t('dbResetDone'));
 });
 
 async function onAddFolder() {
@@ -1830,7 +1998,7 @@ async function onAddFolder() {
     const folderPath = handle.name;
     const displayName = handle.name;
     if (state.rootFolders.some(f => f.folderPath === folderPath)) {
-      showToast(currentLang === 'en' ? 'Folder already registered' : currentLang === 'zh' ? '文件夹已注册' : 'このフォルダは既に登録済みです');
+      showToast(t('folderAlreadyRegistered'));
       return;
     }
     const wasEmpty = state.allFiles.length === 0;  // v12.05 段3: 空のライブラリへの追加か
@@ -1838,7 +2006,7 @@ async function onAddFolder() {
     await saveRootFolders(state.rootFolders);
     updateBannerText();
     closeLibraryPanel(); // v9p4: フォルダ追加開始時にパネルを閉じる
-    loadStatus.textContent = `📂 ${displayName} を取り込んでいます…`;
+    loadStatus.textContent = tf('importing', {name: displayName});
     const scanned = await scanAndSaveFolder(handle, folderPath);
     await reloadLibrary();
     mergeScannedUrls(scanned);  // url/fileをマージ
@@ -1847,8 +2015,8 @@ async function onAddFolder() {
     if (wasEmpty) selectAllAndPlay();
   } catch(e) {
     if (e.name !== 'AbortError') {
-      loadStatus.textContent = `❌ エラー: ${e.message||e}`;
-      addErrorLog(`フォルダ追加エラー: ${e.message||e}`);
+      loadStatus.textContent = tf('errStatus', {msg: e.message||e});
+      addErrorLog(tf('errFolderAdd', {msg: e.message||e}));
       setTimeout(() => { loadStatus.textContent = ''; }, 5000);
     } else {
       loadStatus.textContent = '';
@@ -1885,7 +2053,7 @@ async function onUpdateLibrary() {
   const allScanned = [];
   for (const folder of state.rootFolders) {
     if (folder.directoryHandle) {
-      loadStatus.textContent = `🔄 ${folder.displayName} を更新しています…`;
+      loadStatus.textContent = tf('updating', {name: folder.displayName});
       const scanned = await scanAndSaveFolder(folder.directoryHandle, folder.folderPath);
       allScanned.push(...scanned);
       folder.lastUpdatedAt = Date.now();
@@ -1904,7 +2072,7 @@ async function onDiffUpdate() {
   const allScanned = [];
   for (const folder of state.rootFolders) {
     if (!folder.directoryHandle) continue;
-    loadStatus.textContent = `🔍 ${folder.displayName} を差分確認中…`;
+    loadStatus.textContent = tf('diffChecking', {name: folder.displayName});
     // FSAで現在のファイル一覧を取得
     let entries;
     try {
@@ -1912,7 +2080,7 @@ async function onDiffUpdate() {
       const lrcHandles = {};
       entries = await collectFilesFromHandle(folder.directoryHandle, '', countRef, lrcHandles);
     } catch(e) {
-      addErrorLog(`差分更新 走査エラー [${folder.folderPath}]: ${e.message||e}`);
+      addErrorLog(tf('errDiffScan', {path: folder.folderPath, msg: e.message||e}));
       continue;
     }
     // DBの全cacheKeyを取得
@@ -1967,7 +2135,7 @@ async function onDiffUpdate() {
     // 新規・変更ファイルを読み込みDBに保存
     let processed = 0;
     for (const { entry, file, cacheKey } of newEntries) {
-      loadStatus.textContent = `⚡ 差分更新中: ${folder.displayName} (${++processed}/${newEntries.length})`;
+      loadStatus.textContent = tf('diffUpdating', {name: folder.displayName, i: ++processed, n: newEntries.length});
       try {
         const meta = await readFileMeta(file, entry.path);
         if (meta) {
@@ -1985,7 +2153,7 @@ async function onDiffUpdate() {
   mergeScannedUrls(allScanned);
   startDurationBgLoad(); // v10f: 差分更新後にdurationバックグラウンド取得を起動
   const total = allScanned.length;
-  loadStatus.textContent = total > 0 ? `差分更新完了: ${total}件更新` : '差分更新完了: 変更なし';
+  loadStatus.textContent = total > 0 ? tf('diffDone', {n: total}) : t('diffNoChange');
   setTimeout(() => { loadStatus.textContent = ''; }, 3000);
 }
 
@@ -2041,10 +2209,10 @@ async function ingestEntries(entries, lrcEntries, rootFolderPath) {
         results.push(meta);
       }
     } catch(e) {
-      addErrorLog(`ファイル取得エラー [${entry.path}]: ${e.message||e}`);
+      addErrorLog(tf('errFileGet', {path: entry.path, msg: e.message||e}));
     }
     if ((i+1) % 100 === 0 || i === entries.length - 1) {
-      loadStatus.textContent = `タグ情報を読み込み中… ${i+1}/${entries.length}件`;
+      loadStatus.textContent = tf('readingTags', {i: i+1, n: entries.length});
       await new Promise(r => setTimeout(r, 0));
     }
   }
@@ -2079,7 +2247,7 @@ async function scanAndSaveFolder(dirHandle, rootFolderPath) {
   try {
     entries = await collectFilesFromHandle(dirHandle, '', countRef, lrcHandles);
   } catch(e) {
-    addErrorLog(`フォルダ走査エラー [${rootFolderPath}]: ${e.message||e}`);
+    addErrorLog(tf('errFolderScan', {path: rootFolderPath, msg: e.message||e}));
     return [];
   }
   return ingestEntries(
@@ -2173,7 +2341,7 @@ function startDurationBgLoad() {
   );
   if (needDuration.length === 0) return;
   const _ls = document.getElementById('load-status');
-  if (_ls) _ls.textContent = `再生時間をバックグラウンドで取得中... (${needDuration.length}件)`;
+  if (_ls) _ls.textContent = tf('durationLoading', {n: needDuration.length});
   (async () => {
     const BATCH = 10;
     for (let i = 0; i < needDuration.length; i += BATCH) {
@@ -2201,7 +2369,7 @@ function startDurationBgLoad() {
             resolve();
           };
           tmp.onerror = () => {
-            addErrorLog(`再生時間取得エラー [${f.path}]`);
+            addErrorLog(tf('errDuration', {path: f.path}));
             resolve();
           };
           setTimeout(() => { resolve(); }, 5000);
@@ -2584,23 +2752,23 @@ function rebuildLibrary() {
         // V9: 再生非対応バッジ・歌詞アイコン
         const noPlay = track.canPlay===false;
         const lyricsIcon = track.hasLyrics
-          ? '<span class="lib-lyrics-icon" title="歌詞あり">♪</span>'
+          ? `<span class="lib-lyrics-icon" title="${t('hasLyricsTitle')}">♪</span>`
           : track.lyricsDisabled
-            ? '<span class="lib-lyrics-disabled-icon" title="歌詞無効化">♪</span>'  // v11.02: BUG-C ♩→♪グレー
+            ? `<span class="lib-lyrics-disabled-icon" title="${t('lyricsDisabledTitle')}">♪</span>`  // v11.02: BUG-C ♩→♪グレー
             : '';
         const badgeStyle = noPlay ? 'opacity:0.45;' : '';
-        const noPlayIcon = noPlay ? '<span style="font-size:9px;margin-left:1px;" title="このブラウザでは再生できません">🚫</span>' : '';
+        const noPlayIcon = noPlay ? '<span style="font-size:9px;margin-left:1px;" title="' + t('noPlayInBrowser') + '">🚫</span>' : '';
         trackRow.innerHTML=`<span class="fmt-badge" style="${badgeStyle}">${track.format.toUpperCase()}${noPlayIcon}</span><span class="lib-track-num">${numStr}</span><span class="lib-track-name">${esc(track.title)}${lyricsIcon}</span><span class="lib-track-dur">${durStr}</span>`;
         trackRow.addEventListener('click',e=>{
           e.stopPropagation();
-          if (track.canPlay===false) { showToast('このブラウザでは再生できません'); return; }
+          if (track.canPlay===false) { showToast(t('noPlayInBrowser')); return; }
           toggleLibrarySelection('track',artistKey,albumKey,[track],trackRow);
         });
         albumBody.appendChild(trackRow);
-        } catch(e) { addErrorLog(`ライブラリ描画エラー [${track.path||track.title||'?'}]: ${e.message||e}`); }
+        } catch(e) { addErrorLog(tf('errLibRender', {path: track.path||track.title||'?', msg: e.message||e})); }
       });
     });
-    } catch(e) { addErrorLog(`ライブラリ描画エラー [アーティスト: ${artistKey||'?'}]: ${e.message||e}`); }
+    } catch(e) { addErrorLog(tf('errLibRender', {path: artistKey||'?', msg: e.message||e})); }
   });
   highlightPlaying();
   updateLibraryHighlights();  // v8l: 複数選択ハイライト復元
@@ -2899,11 +3067,11 @@ async function playTrackAt(idx, { autoplay = true } = {}) {
   try {
     url = await ensureValidUrl(track);
   } catch(e) {
-    addErrorLog(`再生URLの解決中にエラーが発生しました [${track.path}]: ${e.message||e}`);
+    addErrorLog(tf('errUrlResolve', {path: track.path, msg: e.message||e}));
   }
   if (seq !== _playSeq) return false;
   if (!url) {
-    addErrorLog(`再生URLを取得できません [${track.path}]`);
+    addErrorLog(tf('errNoUrl', {path: track.path}));
     audio.removeAttribute('src');
     audio.load();
     state.isPlaying = false;
@@ -2919,7 +3087,7 @@ async function playTrackAt(idx, { autoplay = true } = {}) {
     return seq === _playSeq;
   } catch(e) {
     if (seq !== _playSeq || (e && e.name === 'AbortError')) return false;
-    addErrorLog(`再生エラー [${track.path}]: ${e.message||e}`);
+    addErrorLog(tf('errPlayback', {path: track.path, msg: e.message||e}));
     state.isPlaying = false;
     updatePlayBtn();
     clearPlayingHighlight();
@@ -2967,7 +3135,7 @@ async function resolveTrackUrl(track) {
     track.file = file;
     return blobUrl;
   } catch(e) {
-    addErrorLog(`ファイル解決エラー [${track.path}]: ${e.message||e}`);
+    addErrorLog(tf('errFileResolve', {path: track.path, msg: e.message||e}));
     return null;
   }
 }
@@ -3111,7 +3279,7 @@ async function initLyricsForTrack(track) {
   if (!lrcText) {
     // v11.02: BUG-G hasLyrics=trueなのにLRC取得不能な場合はトースト通知
     if (track.hasLyrics) {
-      showToast('歌詞データが見つかりません。再スキャンをお試しください。');
+      showToast(t('lrcMissing'));
     }
     // v10e: lyricsOnがtrueなら「歌詞がありません」表示（自動でスペクトラムに移行しない）
     if (state.lyricsOn) {
@@ -3317,7 +3485,7 @@ async function startTitleBgReanalysis(tracksToReanalyze) {
             if (row) {
               const nameEl = row.querySelector('.lib-track-name');
               if (nameEl) {
-                const lyricsIcon = track.hasLyrics ? '<span id="lyrics-icon-badge" title="歌詞あり">♪</span>' : '';
+                const lyricsIcon = track.hasLyrics ? `<span id="lyrics-icon-badge" title="${t('hasLyricsTitle')}">♪</span>` : '';
                 nameEl.innerHTML = esc(newTitle) + lyricsIcon;
               }
             }
@@ -3618,7 +3786,7 @@ function buildSearchResults(query) {
   state.searchInProgress = true;
   state.searchComplete = false;
   clearSearchHighlights();
-  searchCount.textContent = '検索中…';
+  searchCount.textContent = t('searching');
   updateSearchBtnState();
 
   const artists = [...document.querySelectorAll('.lib-artist-row')];
@@ -3649,7 +3817,7 @@ function buildSearchResults(query) {
     if (state.searchResults.length > 0) {
       searchNextBtn.disabled = false;
     }
-    searchCount.textContent = `検索中… ${state.searchResults.length}件`;
+    searchCount.textContent = tf('searchingN', {n: state.searchResults.length});
 
     if (i < allRows.length) {
       setTimeout(processChunk, 0);
@@ -3657,7 +3825,7 @@ function buildSearchResults(query) {
       state.searchInProgress = false;
       state.searchComplete = true;
       if (state.searchResults.length === 0) {
-        searchCount.textContent = '0件';
+        searchCount.textContent = t('searchZero');
       } else {
         searchCount.textContent = `0/${state.searchResults.length}`;
       }
@@ -3776,7 +3944,7 @@ folderInput.addEventListener('change', async e => {
   const topFolderName = files[0]?.webkitRelativePath?.split('/')[0] || 'Music';
   const folderPath = topFolderName;
   if (state.rootFolders.some(f => f.folderPath === folderPath)) {
-    showToast(currentLang === 'en' ? 'Folder already registered' : currentLang === 'zh' ? '文件夹已注册' : 'このフォルダは既に登録済みです');
+    showToast(t('folderAlreadyRegistered'));
     folderInput.value = '';
     return;
   }
@@ -3795,7 +3963,7 @@ folderInput.addEventListener('change', async e => {
   // v12.05 段4: 取り込んだ曲の url/file を戻す（以前はこの経路にだけ無く、取り込んだ曲を再生できなかった）
   mergeScannedUrls(results);
   if (wasEmpty) selectAllAndPlay();
-  loadStatus.textContent = `${results.length}件読み込み完了`;
+  loadStatus.textContent = tf('importDone', {n: results.length});
   setTimeout(() => { loadStatus.textContent = ''; }, 3000);
   folderInput.value = '';
 });
@@ -3970,18 +4138,18 @@ document.getElementById('timer-set-btn').addEventListener('click', () => {
   const startStr = document.getElementById('timer-start-input').value.trim();
   const endStr = document.getElementById('timer-end-input').value.trim();
   if (!parseTimerMinutes(startStr)) {
-    showToast(currentLang === 'en' ? 'Invalid start time format' : currentLang === 'zh' ? '开始时间格式错误' : '開始時刻の形式が正しくありません (例: 7:30)');
+    showToast(t('timerStartInvalid'));
     return;
   }
   if (endStr && !parseTimerMinutes(endStr)) {
-    showToast(currentLang === 'en' ? 'Invalid end time format' : currentLang === 'zh' ? '结束时间格式错误' : '終了時刻の形式が正しくありません (例: 8:00)');
+    showToast(t('timerEndInvalid'));
     return;
   }
   _timerPlayState = { start: startStr, end: endStr, active: true };
   saveTimerPlayState();
   updateTimerBtn();
   document.getElementById('timer-panel').style.display = 'none';
-  showToast(currentLang === 'en' ? 'Timer set: ' + startStr + (endStr ? '-' + endStr : '') : currentLang === 'zh' ? '定时器已设定: ' + startStr + (endStr ? '-' + endStr : '') : 'タイマー設定: ' + startStr + (endStr ? '〜' + endStr : ''));
+  showToast(tf('timerSet', {range: startStr + (endStr ? t('timerRangeSep') + endStr : '')}));
 });
 
 document.getElementById('timer-cancel-btn').addEventListener('click', () => {
@@ -4007,9 +4175,9 @@ function updateSleepBtn() {
     const remaining = Math.max(0, Math.ceil((_sleepEndTime - Date.now()) / 60000));
     // v10d: アイコン+残り時間を表示、SLEEPラベルを隠す
     if (btn.firstChild && btn.firstChild.nodeType === Node.TEXT_NODE) {
-      btn.firstChild.textContent = '💤' + remaining + '分';
+      btn.firstChild.textContent = '💤' + tf('sleepMin', {n: remaining});
     } else {
-      btn.insertBefore(document.createTextNode('💤' + remaining + '分'), btn.firstChild);
+      btn.insertBefore(document.createTextNode('💤' + tf('sleepMin', {n: remaining})), btn.firstChild);
     }
     if (lbl) lbl.style.display = 'none';
     btn.classList.add('active');
@@ -4039,7 +4207,7 @@ function startSleepTimer(minutes) {
     if (state.isPlaying) {
       fadeOutAndStop(10);
     }
-    showToast(currentLang === 'en' ? 'Sleep timer: stopped' : currentLang === 'zh' ? '定时关闭：已停止' : 'スリープタイマー: 停止しました');
+    showToast(t('sleepStopped'));
   }, ms);
   // 1分ごとに残り時間表示更新
   _sleepDisplayId = setInterval(() => { updateSleepBtn(); }, 60000);
@@ -4064,7 +4232,7 @@ document.getElementById('btn-sleep').addEventListener('click', (e) => {
   if (_sleepTimerId !== null) {
     // アクティブ中にクリック → キャンセル
     cancelSleepTimer();
-    showToast(currentLang === 'en' ? 'Sleep timer cancelled' : currentLang === 'zh' ? '定时关闭已取消' : 'スリープタイマーをキャンセルしました');
+    showToast(t('sleepCancelled'));
   } else {
     openSleepPanel();
   }
@@ -4073,12 +4241,12 @@ document.getElementById('btn-sleep').addEventListener('click', (e) => {
 document.getElementById('sleep-set-btn').addEventListener('click', () => {
   const mins = parseInt(document.getElementById('sleep-min-input').value, 10);
   if (!mins || mins < 1) {
-    showToast(currentLang === 'en' ? 'Enter a valid number of minutes' : currentLang === 'zh' ? '请输入有效的分钟数' : '分数を正しく入力してください');
+    showToast(t('sleepInvalid'));
     return;
   }
   startSleepTimer(mins);
   document.getElementById('sleep-panel').style.display = 'none';
-  showToast(currentLang === 'en' ? 'Sleep timer set: ' + mins + ' min' : currentLang === 'zh' ? '定时关闭: ' + mins + ' 分钟后' : 'スリープタイマー: ' + mins + '分後に停止');
+  showToast(tf('sleepSet', {n: mins}));
 });
 
 document.getElementById('sleep-cancel-btn').addEventListener('click', () => {
@@ -4235,13 +4403,7 @@ function savePlaylistSlot(index, nameOverride) {
   savePlaylistSlotData(index, data);
   renderPlaylistSlotsPanel();
   const total = si.artists.size + si.albums.size + si.tracks.size;
-  showToast(
-    currentLang === 'en'
-      ? `Playlist ${index + 1} saved (${total} items)`
-      : currentLang === 'zh'
-      ? `播放列表 ${index + 1} 已保存（${total} 项）`
-      : `プレイリスト${index + 1}を保存しました（${total}件）`
-  );
+  showToast(tf('playlistSaved', {i: index + 1, n: total}));
 }
 
 function loadPlaylistSlot(index) {
@@ -4291,34 +4453,17 @@ function loadPlaylistSlot(index) {
   if (btn) btn.classList.remove('active');
 
   // トースト通知
-  const slotName = data.name ? `「${data.name}」` : `プレイリスト${index + 1}`;
-  const slotNameEn = data.name ? `"${data.name}"` : `Playlist ${index + 1}`;
-  const slotNameZh = data.name ? `"${data.name}"` : `播放列表 ${index + 1}`;
-  const restored = restoredArtists.size + restoredAlbums.size + restoredTracks.size;
-  let msg;
-  if (currentLang === 'en') {
-    msg = `${slotNameEn} ${t('playlistRestored')} (${restoredArtists.size} artists・${restoredAlbums.size} albums・${restoredTracks.size} tracks)`;
-    if (missingCount > 0) msg += ` (${missingCount} ${t('playlistNotFound')})`;
-  } else if (currentLang === 'zh') {
-    msg = `${slotNameZh}${t('playlistRestored')} (${restoredArtists.size} 艺术家・${restoredAlbums.size} 专辑・${restoredTracks.size} 曲目)`;
-    if (missingCount > 0) msg += `（${missingCount} ${t('playlistNotFound')}）`;
-  } else {
-    msg = `${slotName}${t('playlistRestored')}（アーティスト${restoredArtists.size}・アルバム${restoredAlbums.size}・曲${restoredTracks.size}）`;
-    if (missingCount > 0) msg += `（${missingCount}${t('playlistNotFound')}）`;
-  }
+  // v12.05 段6: 言語ごとの組み立てを辞書の文（tf）にまとめた
+  const slot = data.name ? tf('playlistNamed', {name: data.name}) : tf('playlistSlotName', {i: index + 1});
+  let msg = tf('playlistRestoredMsg', {slot, a: restoredArtists.size, b: restoredAlbums.size, c: restoredTracks.size});
+  if (missingCount > 0 && currentLang !== 'cat') msg += tf('playlistMissingMsg', {n: missingCount});
   showToast(msg, 3000);
 }
 
 function clearPlaylistSlot(index) {
   try { localStorage.removeItem(PLAYLIST_SLOT_KEY_PREFIX + index); } catch(e) {}
   renderPlaylistSlotsPanel();
-  showToast(
-    currentLang === 'en'
-      ? `Playlist ${index + 1} cleared`
-      : currentLang === 'zh'
-      ? `播放列表 ${index + 1} 已清除`
-      : `プレイリスト${index + 1}を消去しました`
-  );
+  showToast(tf('playlistCleared', {i: index + 1}));
 }
 
 // プレイリストボタンのクリックハンドラ
@@ -4371,7 +4516,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
     if (state.allFiles.length === 0) {
       const _ls = document.getElementById('load-status');
       if (_ls) {
-        _ls.textContent = '⚠ 音楽ファイルが見つかりません。「ライブラリ管理」→「フォルダを追加」で再取込してください。';
+        _ls.textContent = t('noMusicFiles');
         _ls.style.color = '#f97316';
       }
       updateBannerText();

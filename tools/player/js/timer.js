@@ -182,7 +182,7 @@ document.getElementById('timer-set-btn').addEventListener('click', () => {
   saveTimerPlayState();
   updateTimerBtn();
   document.getElementById('timer-panel').style.display = 'none';
-  showToast(tf('timerSet', {range: startStr + (endStr ? t('timerRangeSep') + endStr : '')}));
+  showToast(tf('timerSetDone', {range: startStr + (endStr ? t('timerRangeSep') + endStr : '')}));
 });
 
 document.getElementById('timer-cancel-btn').addEventListener('click', () => {
@@ -279,7 +279,7 @@ document.getElementById('sleep-set-btn').addEventListener('click', () => {
   }
   startSleepTimer(mins);
   document.getElementById('sleep-panel').style.display = 'none';
-  showToast(tf('sleepSet', {n: mins}));
+  showToast(tf('sleepSetDone', {n: mins}));
 });
 
 document.getElementById('sleep-cancel-btn').addEventListener('click', () => {

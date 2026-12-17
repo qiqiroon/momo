@@ -70,16 +70,10 @@ function updateBannerText() {
   }
   document.getElementById('initial-screen').style.display = 'none';
   const first = state.rootFolders[0].displayName;
-  if (state.rootFolders.length === 1) {
-    if (currentLang === 'en') textEl.textContent = `📁 ${t('restoredFrom')}${first}`;
-    else if (currentLang === 'zh') textEl.textContent = `📁 ${t('restoredFrom')}${first}${t('restoredSuffix')}`;
-    else textEl.textContent = `📁 ${first} ${t('restoredFrom')}`;
-  } else {
-    const n = state.rootFolders.length - 1;
-    if (currentLang === 'en') textEl.textContent = `📁 ${t('restoredFrom')}${first} ${t('restoredFromMulti')}${n} more`;
-    else if (currentLang === 'zh') textEl.textContent = `📁 ${t('restoredFrom')}${first}${t('restoredFromMulti')}${n}${t('restoredSuffix')}`;
-    else textEl.textContent = `📁 ${first} ${t('restoredFromMulti')}${n}${t('restoredSuffix')}`;
-  }
+  // v12.05 公開後: 言語ごとの語順は辞書の文で決める（以前は中国語でフォルダ1つのとき「已从 X 个位置恢复」と不自然だった）
+  //   n＝最初のフォルダ以外の数（ja・en）、total＝全部の数（zh「等 N 个」は合計で数える）
+  if (state.rootFolders.length === 1) textEl.textContent = tf('restoredOne', {name: first});
+  else textEl.textContent = tf('restoredMulti', {name: first, n: state.rootFolders.length - 1, total: state.rootFolders.length});
 }
 function updateSelectionCounts() {
   const leftCount = document.getElementById('left-selection-count');

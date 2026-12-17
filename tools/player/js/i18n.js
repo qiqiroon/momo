@@ -6,8 +6,8 @@
 const I18N = {
   ja: {
     libraryManagement: 'ライブラリ管理', addFolder: '＋ フォルダを追加', deleteFolder: '削除',
-    updateLibrary: 'ライブラリを更新', restoredFrom: 'から復元しました', restoredFromMulti: 'ほか',
-    restoredSuffix: '件から復元しました', selectedFolders: '選択中: N フォルダ', selectedItems: '選択中: N アイテム',
+    updateLibrary: 'ライブラリを更新', 
+    selectedFolders: '選択中: N フォルダ', selectedItems: '選択中: N アイテム',
     alreadySelected: 'このフォルダは選択済みです', alreadySelectedItem: 'このアイテムは選択済みです',
     noFolder: '音楽フォルダが登録されていません', initialAdd: '＋ フォルダを追加',
     playlistLabel: '再生リスト:', folder: 'フォルダ', library: 'ライブラリ',
@@ -82,6 +82,27 @@ const I18N = {
     errFileResolve: 'ファイル解決エラー [{path}]: {msg}',
     lrcMissing: '歌詞ファイルが見つかりません。「♪ 歌詞スキャン」で歌詞の印を更新してください。',
     variousSuffix: ' 他',
+    // v12.05 公開後: 辞書を通していなかった見出し・説明（マウスを乗せたときの文）・取り込み元の表示
+    encLabel: '文字コード:',
+    encAuto: '自動',
+    encHint: 'FLAC/OGG/Opus等はUTF-8のため通常不要',
+    lyricsOffsetLabel: 'タイミング:',
+    errorLogPrefix: '⚠ エラーログ (',
+    errorLogSuffix: '件)',
+    errorLogClear: 'クリア',
+    titleShuffle: 'シャッフル',
+    titlePrev: '前の曲',
+    titleStop: '停止',
+    titlePlay: '再生/一時停止',
+    titleNext: '次の曲',
+    titleRepeat: 'リピート',
+    titleLyricsToggle: '歌詞とスペクトラムを切り替え',
+    titleSearchPrev: '前の候補',
+    titleSearchNext: '次の候補',
+    titleDiffUpdate: '前回取込以降に変更されたファイルのみ再読み込みします',
+    titleLyricsScan: '全フォルダの .lrc を読み直して、歌詞の印を更新します',
+    restoredOne: '📁 {name} から復元しました',
+    restoredMulti: '📁 {name} ほか{n}件から復元しました',
     reAddFolder: 'このフォルダの曲は、ページを開き直すと読めません（Chrome / Edge 以外のブラウザ）。「ライブラリ管理」でフォルダを削除してから、追加し直してください。',
     searching: '検索中…',
     searchingN: '検索中… {n}件',
@@ -89,13 +110,13 @@ const I18N = {
     importDone: '{n}件読み込み完了',
     timerStartInvalid: '開始時刻の形式が正しくありません (例: 7:30)',
     timerEndInvalid: '終了時刻の形式が正しくありません (例: 8:00)',
-    timerSet: 'タイマー設定: {range}',
+    timerSetDone: 'タイマー設定: {range}',
     timerRangeSep: '〜',
     sleepMin: '{n}分',
     sleepStopped: 'スリープタイマー: 停止しました',
     sleepCancelled: 'スリープタイマーをキャンセルしました',
     sleepInvalid: '分数を正しく入力してください',
-    sleepSet: 'スリープタイマー: {n}分後に停止',
+    sleepSetDone: 'スリープタイマー: {n}分後に停止',
     playlistSaved: 'プレイリスト{i}を保存しました（{n}件）',
     playlistCleared: 'プレイリスト{i}を消去しました',
     playlistSlotName: 'プレイリスト{i}',
@@ -106,8 +127,8 @@ const I18N = {
   },
   en: {
     libraryManagement: 'Library Management', addFolder: '+ Add Folder', deleteFolder: 'Delete',
-    updateLibrary: 'Update Library', restoredFrom: 'Restored from ', restoredFromMulti: 'and ',
-    restoredSuffix: ' more', selectedFolders: 'Selected: N folders', selectedItems: 'Selected: N items',
+    updateLibrary: 'Update Library', 
+    selectedFolders: 'Selected: N folders', selectedItems: 'Selected: N items',
     alreadySelected: 'Already included in selection', alreadySelectedItem: 'Already in selection',
     noFolder: 'No music folder registered', initialAdd: '+ Add Folder',
     playlistLabel: 'Playlist:', folder: 'Folders', library: 'Library',
@@ -182,6 +203,27 @@ const I18N = {
     errFileResolve: 'File resolve error [{path}]: {msg}',
     lrcMissing: 'Lyrics file not found. Use \'♪ Scan Lyrics\' to refresh the lyrics marks.',
     variousSuffix: ' & others',
+    // v12.05 公開後: 辞書を通していなかった見出し・説明（マウスを乗せたときの文）・取り込み元の表示
+    encLabel: 'Encoding:',
+    encAuto: 'Auto',
+    encHint: 'Usually not needed: FLAC/OGG/Opus use UTF-8',
+    lyricsOffsetLabel: 'Timing:',
+    errorLogPrefix: '⚠ Error log (',
+    errorLogSuffix: ')',
+    errorLogClear: 'Clear',
+    titleShuffle: 'Shuffle',
+    titlePrev: 'Previous track',
+    titleStop: 'Stop',
+    titlePlay: 'Play/Pause',
+    titleNext: 'Next track',
+    titleRepeat: 'Repeat',
+    titleLyricsToggle: 'Switch between lyrics and spectrum',
+    titleSearchPrev: 'Previous match',
+    titleSearchNext: 'Next match',
+    titleDiffUpdate: 'Reload only files changed since the last import',
+    titleLyricsScan: 'Re-read the .lrc files in all folders and refresh the lyrics marks',
+    restoredOne: '📁 Restored from {name}',
+    restoredMulti: '📁 Restored from {name} and {n} more',
     reAddFolder: 'Songs in this folder cannot be read after the page is reopened (browsers other than Chrome / Edge). Delete the folder in \'Library Management\', then add it again.',
     searching: 'Searching…',
     searchingN: 'Searching… {n}',
@@ -189,13 +231,13 @@ const I18N = {
     importDone: '{n} loaded',
     timerStartInvalid: 'Invalid start time format (e.g. 7:30)',
     timerEndInvalid: 'Invalid end time format (e.g. 8:00)',
-    timerSet: 'Timer set: {range}',
+    timerSetDone: 'Timer set: {range}',
     timerRangeSep: '-',
     sleepMin: '{n}m',
     sleepStopped: 'Sleep timer: stopped',
     sleepCancelled: 'Sleep timer cancelled',
     sleepInvalid: 'Enter a valid number of minutes',
-    sleepSet: 'Sleep timer set: {n} min',
+    sleepSetDone: 'Sleep timer set: {n} min',
     playlistSaved: 'Playlist {i} saved ({n} items)',
     playlistCleared: 'Playlist {i} cleared',
     playlistSlotName: 'Playlist {i}',
@@ -206,8 +248,8 @@ const I18N = {
   },
   zh: {
     libraryManagement: '音乐库管理', addFolder: '＋ 添加文件夹', deleteFolder: '删除',
-    updateLibrary: '更新音乐库', restoredFrom: '已从 ', restoredFromMulti: '等',
-    restoredSuffix: ' 个位置恢复', selectedFolders: '已选择 N 个', selectedItems: '已选择 N 个',
+    updateLibrary: '更新音乐库', 
+    selectedFolders: '已选择 N 个', selectedItems: '已选择 N 个',
     alreadySelected: '此文件夹已在选择范围内', alreadySelectedItem: '此项已在选择范围内',
     noFolder: '未注册音乐文件夹', initialAdd: '＋ 添加文件夹',
     playlistLabel: '播放列表:', folder: '文件夹', library: '音乐库',
@@ -281,6 +323,28 @@ const I18N = {
     errFileResolve: '文件解析错误 [{path}]: {msg}',
     lrcMissing: '找不到歌词文件。请用「♪ 歌词扫描」更新歌词标记。',
     variousSuffix: ' 等',
+    // v12.05 公開後: 辞書を通していなかった見出し・説明（マウスを乗せたときの文）・取り込み元の表示
+    encLabel: '编码:',
+    encAuto: '自动',
+    encHint: 'FLAC/OGG/Opus 等为 UTF-8，通常无需切换',
+    lyricsOffsetLabel: '时间调整:',
+    errorLogPrefix: '⚠ 错误日志 (',
+    errorLogSuffix: ' 条)',
+    errorLogClear: '清除',
+    titleShuffle: '随机播放',
+    titlePrev: '上一首',
+    titleStop: '停止',
+    titlePlay: '播放/暂停',
+    titleNext: '下一首',
+    titleRepeat: '单曲循环',
+    titleLyricsToggle: '切换歌词与频谱',
+    titleSearchPrev: '上一个结果',
+    titleSearchNext: '下一个结果',
+    titleDiffUpdate: '仅重新读取上次导入后有变化的文件',
+    titleLyricsScan: '重新读取所有文件夹中的 .lrc 并更新歌词标记',
+    restoredOne: '📁 已从 {name} 恢复',
+    restoredMulti: '📁 已从 {name} 等 {total} 个位置恢复',
+    searchPlaceholder: '搜索艺术家 / 专辑 / 曲名…',
     reAddFolder: '重新打开页面后无法读取此文件夹中的歌曲（Chrome / Edge 以外的浏览器）。请在「音乐库管理」中删除该文件夹后重新添加。',
     searching: '搜索中…',
     searchingN: '搜索中… {n} 条',
@@ -288,13 +352,13 @@ const I18N = {
     importDone: '已读取 {n} 首',
     timerStartInvalid: '开始时间格式错误（例：7:30）',
     timerEndInvalid: '结束时间格式错误（例：8:00）',
-    timerSet: '定时器已设定: {range}',
+    timerSetDone: '定时器已设定: {range}',
     timerRangeSep: '-',
     sleepMin: '{n}分',
     sleepStopped: '定时关闭：已停止',
     sleepCancelled: '定时关闭已取消',
     sleepInvalid: '请输入有效的分钟数',
-    sleepSet: '定时关闭: {n} 分钟后',
+    sleepSetDone: '定时关闭: {n} 分钟后',
     playlistSaved: '播放列表 {i} 已保存（{n} 项）',
     playlistCleared: '播放列表 {i} 已清除',
     playlistSlotName: '播放列表 {i}',
@@ -430,6 +494,25 @@ function applyLang() {
   if (el('sleep-min-label')) el('sleep-min-label').textContent = t('sleepMinLabel');
   if (el('sleep-set-btn')) el('sleep-set-btn').textContent = t('sleepSet');
   if (el('sleep-cancel-btn')) el('sleep-cancel-btn').textContent = t('sleepCancel');
+  // v12.05 公開後: 辞書を通していなかった見出し・説明（マウスを乗せたときの文）
+  if (el('encoding-switcher-label')) { el('encoding-switcher-label').textContent = t('encLabel'); el('encoding-switcher-label').title = t('encHint'); }
+  if (el('enc-select')) el('enc-select').options[0].textContent = t('encAuto');
+  if (el('lyrics-offset-label')) el('lyrics-offset-label').textContent = t('lyricsOffsetLabel');
+  const _errLbl = el('error-log-label');  // 「⚠ エラーログ (」＋件数＋「件)」の3つの部品（件数の span は残す）
+  if (_errLbl && _errLbl.childNodes.length === 3) { _errLbl.childNodes[0].nodeValue = t('errorLogPrefix'); _errLbl.childNodes[2].nodeValue = t('errorLogSuffix'); }
+  if (el('error-log-clear')) el('error-log-clear').textContent = t('errorLogClear');
+  [['btn-shuf','titleShuffle'],['btn-prev','titlePrev'],['btn-stop','titleStop'],['btn-play','titlePlay'],['btn-next','titleNext'],['btn-rep','titleRepeat'],
+   ['lyrics-toggle-btn','titleLyricsToggle'],['search-prev-btn','titleSearchPrev'],['search-next-btn','titleSearchNext'],['lmp-lyrics-scan-btn','titleLyricsScan']]
+    .forEach(([id, key]) => { if (el(id)) el(id).title = t(key); });
+  if (el('lmp-diff-btn')) el('lmp-diff-btn').title = hasFSA ? t('titleDiffUpdate') : t('diffUnsupported');
+  // 表示したときの言語のまま残っていた部品を書き直す
+  document.querySelectorAll('.lib-lyrics-icon').forEach(e => { e.title = t('hasLyricsTitle'); });
+  document.querySelectorAll('.lib-lyrics-disabled-icon').forEach(e => { e.title = t('lyricsDisabledTitle'); });
+  document.querySelectorAll('.lib-no-play-icon').forEach(e => { e.title = t('noPlayInBrowser'); });
+  document.querySelectorAll('.fmt-check.no-playback').forEach(e => { e.title = t('noPlayInBrowser'); });
+  if (el('library-manage-panel-inner') && el('library-manage-panel-inner').style.display === 'block') renderLmpFolderList();
+  const _cur = state.playlist[state.currentIndex];
+  if (_cur && el('meta-extra') && el('meta-extra').style.display === 'block') { clearExtraTags(); loadExtraTags(_cur); }
   // SEO 説明フッター
   // v12.05: ライブラリの「先頭 他」を言語に合わせて書き直す（選択のキーは変えない）
   document.querySelectorAll('.lib-artist-row[data-multi-first]').forEach(row => {

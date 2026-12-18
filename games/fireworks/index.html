@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Terms of Use: https://qiqiroon.github.io/momo/terms.html -->
-<!-- MOMO Fireworks v0.68 -->
+<!-- MOMO Fireworks v0.72 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -42,6 +42,8 @@
   html,body{margin:0;height:100%;background:var(--sumi);overflow:hidden}
   body{font-family:var(--gothic);color:var(--kinari);-webkit-font-smoothing:antialiased}
   #sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #s3Btn.on, #s3Fld button.on{color:var(--kin);border-color:var(--kin)}
+  @media (orientation:portrait){ #s3Btn, #s3Fld{display:none !important} }
 
   /* 操作盤 */
   #barBody{
@@ -87,6 +89,11 @@
     user-select:text;-webkit-user-select:text;cursor:text;
   }
   #fpsB{font-size:13px;line-height:1.45;font-weight:500;white-space:pre;color:rgba(255,255,255,.88)}
+  /* v0.72：縦画面などの狭い画面でも、状態表示を画面の中に収める（幅を画面に合わせ、長い行は折り返す） */
+  #fps{box-sizing:border-box;max-width:calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+  #fpsA{overflow-wrap:anywhere}
+  #fpsB{white-space:pre-wrap;overflow-wrap:anywhere}
+  @media (orientation:portrait){ #fps{font-size:14px;letter-spacing:.02em} #fpsB{font-size:11px} }
   /* v0.27：自動計測の表示 */
   #msStat{
     position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:21;
@@ -354,7 +361,7 @@
       <circle cx="26" cy="21" r="2.6" fill="#fff7d6" stroke="#000" stroke-width="0.6"/>
     </g>
   </svg>
-  <div class="mh"><span class="mh-t">MOMO <b>Fireworks</b></span><span class="mh-s"><span id="mhSub">Night Blooms, Golden Fade</span><span class="mh-v" id="mhVer">v0.68</span></span></div>
+  <div class="mh"><span class="mh-t">MOMO <b>Fireworks</b></span><span class="mh-s"><span id="mhSub">Night Blooms, Golden Fade</span><span class="mh-v" id="mhVer">v0.72</span></span></div>
 </div>
 
 <div id="fps"><div id="fpsA"></div><div id="fpsB"></div></div>
@@ -369,7 +376,7 @@
 
 <!-- 2画面目：眺めながら触るもの（下に畳んだ帯） -->
 <div id="bar">
-  <div id="barBtns"><button id="recenter" data-i18n="recenter">正面に戻す</button><button id="barTog">操作 ▲</button><button id="back" data-i18n="back">設定に戻る</button></div>
+  <div id="barBtns"><button id="s3Btn">3D</button><button id="recenter" data-i18n="recenter">正面に戻す</button><button id="barTog">操作 ▲</button><button id="back" data-i18n="back">設定に戻る</button></div>
   <div id="barBody">
     <div class="fld">
       <label data-i18n="lbPlay">打ち上げ・自動</label>
@@ -378,6 +385,14 @@
         <button id="auto">自動を開始</button>
         <button id="sndTog">音の調整 ▼</button>
       </div>
+    </div>
+    <div class="fld" id="s3Fld" style="display:none">
+      <label style="color:var(--kin)" data-i18n="lbS3">3D（左右2画面）</label>
+      <div class="row"><button id="s3Par" data-i18n="s3Par">平行法</button><button id="s3Crs" data-i18n="s3Crs">交差法</button></div>
+      <label><span data-i18n="lbS3Sp">左右の間隔</span> <span class="val" id="s3SpV">36%</span></label>
+      <input type="range" id="s3Sp" min="20" max="50" step="1" value="36">
+      <label><span data-i18n="lbS3Dp">奥行きの強さ</span> <span class="val" id="s3DpV">8</span></label>
+      <input type="range" id="s3Dp" min="0" max="20" step="1" value="8">
     </div>
     <div class="fld">
       <label><span data-i18n="lbDist">観覧距離</span> <span class="val" id="distV">690m</span></label>
@@ -543,7 +558,7 @@
         </g>
       </svg>
       <div class="title-block">
-        <h1><span class="momo">MOMO</span><span class="fireworks">Fireworks</span><span class="version-tag" id="version-tag">v0.69</span></h1>
+        <h1><span class="momo">MOMO</span><span class="fireworks">Fireworks</span><span class="version-tag" id="version-tag">v0.72</span></h1>
         <div class="subtitle" id="subtitle">Night Blooms, Golden Fade</div>
       </div>
     </header>
@@ -749,6 +764,10 @@
             音楽の花火は約 1 分に 1 回、1 小節ぶんの小玉だけ（最後の区間・最後の 1 発は除く）（Q186・Q187））
    （v0.67：菊の仲間（菊・八重芯・三重芯・変化菊・半割・段咲き）と錦冠の紐の太さを 0.7 倍（利用者の指示「実写に合わせて太くしすぎた」・Q190））
    （v0.68：名乗りを MOMO Works に統一・ページの頭（説明文・正規の URL・SNS の札・アイコン）をそろえた・畳んだ説明欄（MOMO Fireworks について）を付けた（2026-11-08））
+   （v0.69：評価の星（公開リポの道具で書いた））
+   （v0.70：3D（左右2画面）。横画面のとき、帯の「3D」で左右の目の絵を並べる。平行法と交差法、左右の間隔、奥行きの強さ（Q193＝C・Q194＝A・Q195＝A）（2026-12-18））
+   （v0.71：3D の左右を1枚の絵に並べて一度に描く。星と尾の計算を1回にし、左右で違う横の位置だけ2通り書き出す（Q198＝B。左右が交互に変わって見えた・重い、の直し）（2026-12-18））
+   （v0.72：状態表示（fps など）を縦画面でも画面の中に収める（幅を画面に合わせ、長い行は折り返す）（2026-12-18））
    仕様書 hanabi_sim_spec_v2.00.md §3 に対応する実装。
 
    v0.01 からの主要変更（§3.8 参照）
@@ -857,7 +876,7 @@ const I18N = {
     musicYes:'再生する',
     barOpen:'操作 ▲', barClose:'操作 ▼',
     lbPlay:'打ち上げ・自動', fire:'打上', quick:'即開花', autoStart:'自動を開始', autoStop:'自動を止める',
-    sndOn:'音を出す', sndOff:'音を止める', sndTog:'音の調整', back:'設定に戻る', recenter:'正面に戻す',
+    sndOn:'音を出す', sndOff:'音を止める', sndTog:'音の調整', back:'設定に戻る', recenter:'正面に戻す', lbS3:'3D（左右2画面）', s3Par:'平行法', s3Crs:'交差法', lbS3Sp:'左右の間隔', lbS3Dp:'奥行きの強さ',
     rotHintA:'横向きで見るには自動回転をオンにしてください。<br>画面の上から下へ引き下ろし、「自動回転」を押します。',
     rotHintI:'横向きで見るには画面の向きのロックをオフにしてください。<br>右上から下へ引き下ろし、鍵のマークを押します。',
     lbDist:'観覧距離', lbPitch:'見上げ角', lbEye:'視点高さ', lbExpo:'光量', lbShk:'揺れ',
@@ -937,7 +956,7 @@ const I18N = {
     musicYes:'Play',
     barOpen:'Controls ▲', barClose:'Controls ▼',
     lbPlay:'Launch, auto', fire:'Launch', quick:'Burst now', autoStart:'Start auto', autoStop:'Stop auto',
-    sndOn:'Sound on', sndOff:'Sound off', sndTog:'Sound tuning', back:'Back to settings', recenter:'Face front',
+    sndOn:'Sound on', sndOff:'Sound off', sndTog:'Sound tuning', back:'Back to settings', recenter:'Face front', lbS3:'3D (side by side)', s3Par:'Parallel', s3Crs:'Cross-eyed', lbS3Sp:'Image spacing', lbS3Dp:'Depth strength',
     rotHintA:'To watch in landscape, turn on Auto-rotate.<br>Swipe down from the top of the screen and tap “Auto-rotate”.',
     rotHintI:'To watch in landscape, turn off Portrait Orientation Lock.<br>Swipe down from the top-right corner and tap the lock icon.',
     lbDist:'Viewing distance', lbPitch:'Look-up angle', lbEye:'Eye height', lbExpo:'Brightness', lbShk:'Camera shake',
@@ -1017,7 +1036,7 @@ const I18N = {
     musicYes:'播放',
     barOpen:'操作 ▲', barClose:'操作 ▼',
     lbPlay:'发射·自动', fire:'发射', quick:'立即绽放', autoStart:'开始自动', autoStop:'停止自动',
-    sndOn:'开启声音', sndOff:'关闭声音', sndTog:'声音调节', back:'返回设置', recenter:'回到正面',
+    sndOn:'开启声音', sndOff:'关闭声音', sndTog:'声音调节', back:'返回设置', recenter:'回到正面', lbS3:'3D（左右双画面）', s3Par:'平行法', s3Crs:'交叉法', lbS3Sp:'左右间距', lbS3Dp:'立体强度',
     rotHintA:'如需横屏观看，请开启“自动旋转”。<br>从屏幕顶部向下滑动，点按“自动旋转”。',
     rotHintI:'如需横屏观看，请关闭“竖排方向锁定”。<br>从右上角向下滑动，点按锁形图标。',
     lbDist:'观赏距离', lbPitch:'仰角', lbEye:'视点高度', lbExpo:'亮度', lbShk:'晃动',
@@ -1112,11 +1131,47 @@ const bl2 = document.createElement('canvas'), b2 = bl2.getContext('2d');
 const bl3 = document.createElement('canvas'), b3 = bl3.getContext('2d');
 const hasFilter = typeof b1.filter !== 'undefined';
 
-let W=0,H=0,DPR=1,DPRcap=2.0,focal=1,horizonY=0;
+let W=0,WF=0,H=0,DPR=1,DPRcap=2.0,focal=1,horizonY=0;
 const PJW={x:0,y:0,s:0,d:0};
 const DPR_MAX=2.0;
 /* v0.39：横に広い仮想の舞台。景色の控えは画面より PM 画素ずつ左右に広く描き、PANX 画素だけずらして見る */
 let PANX=0, PM=0, BW=0;
+/* ============================================================
+   v0.70：3D（左右2画面。Q193＝C 平行法と交差法を切り替え、Q194＝A 最小限、Q195＝A 帯の「3D」ボタン、横画面のときだけ）
+   ・描き方は WebGL のときだけ。片目の絵の大きさを W×H、書き出す絵（画面全体）の幅を WF にする（v0.71）
+   ・目の位置：横に S3X[m] ずらして見る。花火は数百 m 先にあり、人の目の間隔では左右の差がほぼ出ないので、
+     左右の目の間を観覧距離の S3.dp % まで広げる（誇張）。見ている高さ（aimAlt）の距離が画面の面に来るよう S3S[px] で戻す
+   ・前のコマの画面座標（光跡に使う）は目ごとに持つ（星と玉の px が1つ目、qx が2つ目の目）。残像は1枚の中で目ごとの枠に分かれる
+   ・空と対岸は画面の面（左右の差なし）。手前の土手と観客は S3FG[px] だけ手前に浮かせる（本当の距離の差は誇張では大きすぎて見られない）
+   ============================================================ */
+let S3X=0, S3S=0, S3FG=0;
+const S3={on:false, act:false, cross:false, sp:36, dp:8};   // sp＝左右の絵の中心の間隔（画面の幅の %）、dp＝奥行きの強さ（目の間＝観覧距離の %）
+/* v0.71：左右の目を1枚の絵（幅 WF）に並べて一度に描く。v0.70 は目ごとに render() を2回呼んで写していたため、
+   ①星と尾の計算が2倍（重い）②携帯で左右が交互に変わって見えた（利用者の報告）。
+   星と尾の計算は1回にし、左右で違う横の位置だけを2通り書き出す（2つ目の目の x＝1つ目の x＋ea＋eb×縮尺）。
+   n＝目の数、ox＝書き出す絵の中の目の枠の左端[px]、x＝目の位置[m]、s＝画面の面に合わせるずらし[px]、fg＝手前の景色のずらし[px] */
+const S3E={n:1, ox:[0,0], x:[0,0], s:[0,0], fg:[0,0], ea:0, eb:0};
+function s3Want(){ return S3.on && GLON && innerWidth>innerHeight && document.body.classList.contains('in-show'); }
+function s3EyeW(){ return Math.max(80, Math.round(Math.min(innerWidth*S3.sp/100*0.94, innerWidth*0.48))); }
+function s3Prep(){
+  if(!S3.act){ S3E.n=1; S3E.ox[0]=0; S3E.x[0]=0; S3E.s[0]=0; S3E.fg[0]=0; S3E.ea=0; S3E.eb=0; return; }
+  const Dc=Math.max(150, dist*cp + Math.max(0,aimAlt-EYE)*sp);   // 画面の面に来る距離（見ている高さの点までの、視線の向きの距離）
+  const B=dist*S3.dp/100, FGD=W*0.3*S3.dp/100, cx=WF/2, half=WF*S3.sp/200;
+  for(let e=0;e<2;e++){
+    const d=e ? 1 : -1;                                      // 左目、右目
+    const slot=((e===0)!==S3.cross) ? -1 : 1;                // 平行法：左目の絵を左に。交差法：左目の絵を右に
+    S3E.x[e]=d*B/2; S3E.s[e]=S3E.x[e]*focal/Dc; S3E.fg[e]=-d*FGD/2;
+    S3E.ox[e]=Math.round(cx+slot*half-W/2);
+  }
+  S3E.n=2; S3E.ea=(S3E.ox[1]-S3E.ox[0])+(S3E.s[1]-S3E.s[0]); S3E.eb=S3E.x[0]-S3E.x[1];
+}
+function s3Eye(e){ S3X=S3E.x[e]; S3S=S3E.s[e]; S3FG=S3E.fg[e]; }
+function s3EyeOff(){ S3X=0; S3S=0; S3FG=0; }
+function s3Mask(){
+  const a=Math.min(S3E.ox[0],S3E.ox[1]), b=Math.max(S3E.ox[0],S3E.ox[1]);
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.fillStyle='#000';
+  ctx.fillRect(0,0,Math.max(0,a),H); ctx.fillRect(a+W,0,Math.max(0,b-a-W),H); ctx.fillRect(b+W,0,Math.max(0,WF-b-W),H);
+}
 /* 見回せる範囲：中央から左右この距離[m]まで。今の筒の配置で、端の筒の玉が開いた外側まで（扇は横へ流れる分も） */
 function panSpan(){
   let m=300;
@@ -1182,19 +1237,22 @@ function randFrame(){
 
 /* ---------- 画面サイズ ---------- */
 function resize(){
-  const w = innerWidth, h = innerHeight;
-  rsW=w; rsH=h;                                         // v0.57：決めたときの大きさ（あとで読み直して比べる）
+  S3.act=s3Want();                                      // v0.70：3D の間は、片目の絵の大きさで描く
+  const w = S3.act ? s3EyeW() : innerWidth, h = innerHeight;
+  rsW=innerWidth; rsH=innerHeight;                                         // v0.57：決めたときの大きさ（あとで読み直して比べる）
   DPR = Math.min(devicePixelRatio||1, DPRcap);
-  const px = w*h*DPR*DPR;
+  const px = innerWidth*h*DPR*DPR;                      // v0.71：3D でも画面全体の画素で決める
   if(px > 4.0e6) DPR *= Math.sqrt(4.0e6/px);          // v0.01: 240万 → 400万
   W = Math.round(w*DPR); H = Math.round(h*DPR);
-  for(const c of [cv,spark,flash,coreC,smk]){ c.width=W; c.height=H; }
+  WF = S3.act ? Math.round(innerWidth*DPR) : W;         // v0.71：書き出す絵の幅（3D では左右の目の枠を並べた画面全体）
+  for(const c of [cv,flash]){ c.width=WF; c.height=H; }
+  for(const c of [spark,coreC,smk]){ c.width=W; c.height=H; }
   PM=-1;                                                // 景色の控えは setPM() で広さを決める
   cv.style.width='100%'; cv.style.height='100%';        // v0.57：大きさを決め直すのが遅れても黒い部分を出さない（一瞬引き伸ばされるだけ）
   litBuf.width=Math.max(1,W>>1); litBuf.height=Math.max(1,H>>1);
-  bl1.width=Math.max(1,W>>2);  bl1.height=Math.max(1,H>>2);
-  bl2.width=Math.max(1,W>>4);  bl2.height=Math.max(1,H>>4);
-  bl3.width=Math.max(1,W>>6);  bl3.height=Math.max(1,H>>6);
+  bl1.width=Math.max(1,WF>>2);  bl1.height=Math.max(1,H>>2);
+  bl2.width=Math.max(1,WF>>4);  bl2.height=Math.max(1,H>>4);
+  bl3.width=Math.max(1,WF>>6);  bl3.height=Math.max(1,H>>6);
   glResize();                                           // v0.22
   recomputeCam();
   drawBackdrop();
@@ -1208,6 +1266,7 @@ function bgX(){ return -(PM+PANX); }                    // v0.39：景色の控�
 function setPM(){
   if(!W || !focal) return;
   let need=Math.ceil(focal*panSpan()/Math.max(150,dist) - W/2 + W*0.05);
+  if(S3.act) need=Math.max(need, Math.ceil(W*0.05));     // v0.70：3D で手前の景色をずらしても端が切れないように
   need=Math.max(0, Math.min(need, Math.floor((16e6/Math.max(1,H) - W)/2)));   // 1枚 1600万画素まで
   const grow = need>PM, shrink = PM>0 && need < PM*0.6;
   if(PM<0 || grow || shrink){
@@ -1223,7 +1282,7 @@ function setPan(v){
   const m=panMax(), nv=Math.max(-m, Math.min(m, v));
   if(nv===PANX) return;
   PANX=nv;
-  try{ for(const p of stars) p.px=null; for(const q of shells) q.px=null; }catch(_){}   // 前のコマの画面座標は使えない（長い線が出る）
+  try{ for(const p of stars) p.px=p.qx=null; for(const q of shells) q.px=q.qx=null; }catch(_){}   // 前のコマの画面座標は使えない（長い線が出る）
 }
 function recomputeCam(){
   cp=Math.cos(PITCH); sp=Math.sin(PITCH);
@@ -1235,8 +1294,8 @@ function recomputeCam(){
   /* 画角が変わると前フレームの画面座標が無効になる。
      残したままだと、新旧の投影位置を結ぶ長い直線が1本ずつ描かれてしまう
      （見上げ角や観覧距離を動かした瞬間に画面を貫く線が出る原因）。 */
-  if(typeof stars!=='undefined'){ for(const p of stars) p.px=null; }
-  if(typeof shells!=='undefined'){ for(const s of shells) s.px=null; }
+  if(typeof stars!=='undefined'){ for(const p of stars) p.px=p.qx=null; }
+  if(typeof shells!=='undefined'){ for(const s of shells) s.px=s.qx=null; }
   setPM();                                              // v0.39
 }
 /* v0.57（Q135＝A）：iPhone は回転の途中のまだ落ち着かない大きさを知らせてくることがあり、そのあと知らせが来ないことがある。
@@ -1903,7 +1962,7 @@ function finishStarV(ox, oy, oz, ovx, ovy, ovz, oLy, opt, C, pc){
   }
   const q={
     x:ox, y:oy, z:oz, vx:ovx, vy:ovy, vz:ovz, Ly:oLy,
-    life:lf, age:0, ig, px:null, py:null,
+    life:lf, age:0, ig, px:null, py:null, qx:null, qy:null,   // v0.70：qx・qy＝3D のもう片方の目の前のコマの画面座標
     k:opt.k, k2:opt.k2||0, kt:opt.kt||1, gt:-1, tail:opt.tail||0, tk, ds:opt.ds || DS.std,   // v0.34：k2・kt＝柳の抗力の変化、gt＝地面に着いた時刻
     col:opt.hk ? HK_GOLD : (pc||opt.col), col2:opt.hk ? (pc||opt.col) : (opt.c2p ? c2pick(opt.c2p, pc||opt.col) : (opt.col2||null)), swap:swp, hk:opt.hk||0,
     bb:opt.bb||0, T0:opt.T0||2600, flick:opt.flick||0,
@@ -2424,7 +2483,7 @@ function launch(type, go, D, fx, tube, col){
     x:cx, y:2, z:cz,
     vx:v0*dx, vy:v0*dy, vz:v0*dz,
     vb:1.5+(Math.random()-0.5)*1.6,                    // 開発しきい値もばらつかせる
-    t:0, type, go, D, px:null, py:null, em:0, fx:fx||null,    // v0.29：効果
+    t:0, type, go, D, px:null, py:null, qx:null, qy:null, em:0, fx:fx||null,    // v0.29：効果
     col:col||null                                              // v0.38：番組が決めた色（無ければ配色の設定どおり）
   });
   soundLaunch(D, go);   // 発射の「ボン」。地表で起きるので開発音より先に届く（v0.15）
@@ -2686,7 +2745,7 @@ function proj(x,y,z,out){
   const d = -zr;
   if(d < 6) return false;
   const s = focal/d;
-  out.x = W/2 + x*s - PANX;                            // v0.39：見回し
+  out.x = W/2 + (x-S3X)*s - PANX + S3S;               // v0.39：見回し。v0.70：3D の目の位置（S3X）と、画面の面に来る距離で消える分（S3S）
   out.y = H/2 - yr*s;
   out.s = s;
   out.d = d;
@@ -3080,6 +3139,7 @@ const LN_F=9, SP_F=8;                         // 線：x0,y0,x1,y1,幅,r,g,b,a �
 function GBuf(f){ return {f, a:new Float32Array(f*4096), n:0}; }
 const LC_F=14;                                // v0.54：尾：x0,y0,x1,y1,幅,r,g,b,始点の濃さ,終点の濃さ。v0.64：＋始点・終点の「火花が出た時刻」（粒の模様の位置）＋始点・終点の「先端からの時間の割合」（0＝先端、1＝尾の終わり）
 const LT=GBuf(LN_F), LC=GBuf(LC_F), ST=GBuf(SP_F), SC=GBuf(SP_F);
+const LT2=GBuf(LN_F), LC2=GBuf(LC_F), ST2=GBuf(SP_F), SC2=GBuf(SP_F);   // v0.71：3D の2つ目の目（右目）
 function gbufSlot(B){
   const o=B.n*B.f;
   if(o+B.f>B.a.length){ const na=new Float32Array(B.a.length*2); na.set(B.a); B.a=na; }
@@ -3089,7 +3149,7 @@ function gbufSlot(B){
 function pushLine(B,x0,y0,x1,y1,w,r,g,b,a){
   if(a<=0) return;
   const m=w+2;                                // 画面外は書き込まない
-  if((x0<-m&&x1<-m)||(x0>W+m&&x1>W+m)||(y0<-m&&y1<-m)||(y0>H+m&&y1>H+m)) return;
+  if((x0<-m&&x1<-m)||(x0>WF+m&&x1>WF+m)||(y0<-m&&y1<-m)||(y0>H+m&&y1>H+m)) return;   // v0.71：WF＝書き出す絵の幅（3D では左右2枚分）
   const o=gbufSlot(B), A=B.a;
   A[o]=x0; A[o+1]=y0; A[o+2]=x1; A[o+3]=y1; A[o+4]=w;
   A[o+5]=r; A[o+6]=g; A[o+7]=b; A[o+8]=a>1?1:a;
@@ -3099,7 +3159,7 @@ function pushLine(B,x0,y0,x1,y1,w,r,g,b,a){
 function pushSpr(B,x,y,R,r,g,b,a,k){
   if(a<=0) return;
   const m=R+2;
-  if(x<-m||x>W+m||y<-m||y>H+m) return;
+  if(x<-m||x>WF+m||y<-m||y>H+m) return;
   const o=gbufSlot(B), A=B.a;
   A[o]=x; A[o+1]=y; A[o+2]=R; A[o+3]=r; A[o+4]=g; A[o+5]=b; A[o+6]=a>1?1:a; A[o+7]=k;
 }
@@ -3321,10 +3381,10 @@ function glFb(t){
 /* 画面の大きさが変わったとき。残像が消えるのは v0.21 と同じ */
 function glResize(){
   if(!glOK) return;
-  glBW=Math.max(1,W>>2); glBH=Math.max(1,H>>2);       // bl1 と同じ大きさ
-  glc.width=W; glc.height=H+glBH;                     // 上：画面の絵、下の余白：ブルーム用
+  glBW=Math.max(1,WF>>2); glBH=Math.max(1,H>>2);      // bl1 と同じ大きさ。v0.71：WF＝書き出す絵の幅
+  glc.width=WF; glc.height=H+glBH;                    // 上：画面の絵、下の余白：ブルーム用
   if(texT){ gl.deleteTexture(texT); gl.deleteTexture(texC); gl.deleteFramebuffer(fbT); gl.deleteFramebuffer(fbC); }
-  texT=glTex(W,H); texC=glTex(W,H); fbT=glFb(texT); fbC=glFb(texC);
+  texT=glTex(WF,H); texC=glTex(WF,H); fbT=glFb(texT); fbC=glFb(texC);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   glClearNext=true;
 }
@@ -3360,6 +3420,14 @@ function applyDrawMode(){
   }
   glClearNext=true;
 }
+/* v0.71：3D では左右の目の分を、それぞれの枠に切り抜いて描く（線や点が隣の目の絵にはみ出さない） */
+function drawEyes(prog, vaoX, buf, B, B2){
+  if(S3E.n<2){ drawBatch(prog, vaoX, buf, B); return; }
+  gl.enable(gl.SCISSOR_TEST);
+  gl.scissor(S3E.ox[0],0,W,H); drawBatch(prog, vaoX, buf, B);
+  gl.scissor(S3E.ox[1],0,W,H); drawBatch(prog, vaoX, buf, B2);
+  gl.disable(gl.SCISSOR_TEST);
+}
 function drawBatch(prog, vaoX, buf, B){
   if(!B.n) return;
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);
@@ -3371,7 +3439,7 @@ function drawBatch(prog, vaoX, buf, B){
 function glDraw(add){
   const Q=gl;
   // 残像バッファ T：減衰 → 光跡・上昇中の玉・火の粉を加算
-  Q.bindFramebuffer(Q.FRAMEBUFFER,fbT); Q.viewport(0,0,W,H);
+  Q.bindFramebuffer(Q.FRAMEBUFFER,fbT); Q.viewport(0,0,WF,H);
   if(glClearNext){ Q.clearColor(0,0,0,0); Q.clear(Q.COLOR_BUFFER_BIT); glClearNext=false; }
   else if(glKf<1){
     Q.enable(Q.BLEND); Q.blendColor(0,0,0,glKf); Q.blendFunc(Q.ZERO,Q.CONSTANT_ALPHA);
@@ -3381,21 +3449,21 @@ function glDraw(add){
     Q.blendEquation(Q.FUNC_ADD);
   }
   Q.enable(Q.BLEND); Q.blendFunc(Q.ONE,Q.ONE);
-  Q.useProgram(P_LINE); Q.uniform2f(P_LINE.u.res,W,H); drawBatch(P_LINE,vaoLine,bufLine,LT);
-  Q.useProgram(P_SPR);  Q.uniform2f(P_SPR.u.res,W,H);  drawBatch(P_SPR,vaoSpr,bufSpr,ST);
+  Q.useProgram(P_LINE); Q.uniform2f(P_LINE.u.res,WF,H); drawEyes(P_LINE,vaoLine,bufLine,LT,LT2);
+  Q.useProgram(P_SPR);  Q.uniform2f(P_SPR.u.res,WF,H);  drawEyes(P_SPR,vaoSpr,bufSpr,ST,ST2);
   // 発光点バッファ C：毎フレーム消去 → 尾・Core＋Halo・白熱部を加算
   Q.bindFramebuffer(Q.FRAMEBUFFER,fbC); Q.clearColor(0,0,0,0); Q.clear(Q.COLOR_BUFFER_BIT);
-  Q.useProgram(P_TAIL); Q.uniform2f(P_TAIL.u.res,W,H); Q.uniform1f(P_TAIL.u.tm,T); Q.uniform1f(P_TAIL.u.gR,GR_RATE); Q.uniform1f(P_TAIL.u.gB,GR_BASE); Q.uniform1f(P_TAIL.u.gK,GR_ON);
-  drawBatch(P_TAIL,vaoTail,bufTail,LC);   // v0.54：尾は専用の描き方。v0.64：粒の模様（GR_*）
-  Q.useProgram(P_SPR);  drawBatch(P_SPR,vaoSpr,bufSpr,SC);
+  Q.useProgram(P_TAIL); Q.uniform2f(P_TAIL.u.res,WF,H); Q.uniform1f(P_TAIL.u.tm,T); Q.uniform1f(P_TAIL.u.gR,GR_RATE); Q.uniform1f(P_TAIL.u.gB,GR_BASE); Q.uniform1f(P_TAIL.u.gK,GR_ON);
+  drawEyes(P_TAIL,vaoTail,bufTail,LC,LC2);   // v0.54：尾は専用の描き方。v0.64：粒の模様（GR_*）
+  Q.useProgram(P_SPR);  drawEyes(P_SPR,vaoSpr,bufSpr,SC,SC2);
   Q.disable(Q.BLEND);
   // 画面用の1枚とブルーム用の成分
   Q.bindFramebuffer(Q.FRAMEBUFFER,null);
-  Q.viewport(0,0,W,H+glBH); Q.clearColor(0,0,0,0); Q.clear(Q.COLOR_BUFFER_BIT);
+  Q.viewport(0,0,WF,H+glBH); Q.clearColor(0,0,0,0); Q.clear(Q.COLOR_BUFFER_BIT);
   Q.activeTexture(Q.TEXTURE0); Q.bindTexture(Q.TEXTURE_2D,texT);
   Q.activeTexture(Q.TEXTURE1); Q.bindTexture(Q.TEXTURE_2D,texC);
   Q.bindVertexArray(vaoQuad);
-  Q.viewport(0,glBH,W,H);
+  Q.viewport(0,glBH,WF,H);
   Q.useProgram(P_COMP); Q.uniform1i(P_COMP.u.off,glBH); Q.uniform1i(P_COMP.u.add,add?1:0);
   Q.drawArrays(Q.TRIANGLE_STRIP,0,4);
   Q.viewport(0,0,glBW,glBH);
@@ -3424,7 +3492,9 @@ let fadeKeep=1;                                        // v0.32：2D の残像�
 let BLOOM=1;                                    // 調整用の倍率
 function render(dt){
   tmMark=performance.now();
-  LT.n=0; LC.n=0; ST.n=0; SC.n=0;
+  LT.n=0; LC.n=0; ST.n=0; SC.n=0; LT2.n=0; LC2.n=0; ST2.n=0; SC2.n=0;
+  s3Prep(); s3Eye(0);                                    // v0.71：3D の目の値（1画面のときは目が1つで、ずらしは 0）
+  const TWO=S3E.n>1, OX0=S3E.ox[0], EA=S3E.ea, EB=S3E.eb;   // 2つ目の目の横位置＝1つ目＋EA＋EB×縮尺
   adapt += (luminosity - adapt)*Math.min(1, dt/0.12);
   adaptGain = 1/(1 + adapt*1.9);
   /* 何も飛んでいないときは残像バッファも合成も不要。
@@ -3435,8 +3505,16 @@ function render(dt){
   if(!live){
     ctx.setTransform(1,0,0,1,0,0);
     ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
-    ctx.drawImage(bg,bgX(),0);
-    ctx.drawImage(fgDark,bgX(),0);
+    if(TWO){ ctx.fillStyle='#000'; ctx.fillRect(0,0,WF,H); }
+    for(let e=0;e<S3E.n;e++){                              // v0.71：目ごとの枠へ
+      s3Eye(e); ctx.save();
+      if(TWO){ ctx.beginPath(); ctx.rect(S3E.ox[e],0,W,H); ctx.clip(); }
+      ctx.translate(S3E.ox[e],0);
+      ctx.drawImage(bg,bgX(),0);
+      ctx.drawImage(fgDark,bgX()+S3FG,0);
+      ctx.restore();
+    }
+    s3EyeOff();
     return;
   }
   /* 残像バッファの減衰。
@@ -3453,8 +3531,8 @@ function render(dt){
     fadeKeep *= kf;
     if(1-fadeKeep >= 0.30){ fade(sctx, 1-fadeKeep); fadeKeep=1; }
   }
-  if(blankFrames>0.5){ sctx.clearRect(0,0,W,H); fctx.clearRect(0,0,W,H); }
-  if(hadFlash || flashes.length){ fctx.clearRect(0,0,W,H); hadFlash=flashes.length>0; }
+  if(blankFrames>0.5){ sctx.clearRect(0,0,W,H); fctx.clearRect(0,0,WF,H); }
+  if(hadFlash || flashes.length){ fctx.clearRect(0,0,WF,H); hadFlash=flashes.length>0; }
 
   cctx.globalCompositeOperation='source-over'; cctx.clearRect(0,0,W,H);
   cctx.globalCompositeOperation='lighter';
@@ -3475,8 +3553,10 @@ function render(dt){
     if(!proj(s.x,s.y,s.z,P)) { s.px=null; continue; }
     const c=blackbody(2500);
     const cs=`${c[0]|0},${c[1]|0},${c[2]|0}`;
+    P.x+=OX0;                                              // v0.71：書き出す絵の中の1つ目の目の枠へ
     const x0 = s.px!==null? s.px : P.x, y0 = s.px!==null? s.py : P.y;
     if(GLON) pushLine(LT, x0,y0,P.x,P.y, Math.max(1,1.3*DPR), c[0]|0,c[1]|0,c[2]|0, 0.85);
+    if(TWO){ const x2=P.x+EA+EB*P.s; pushLine(LT2, s.qx!==null? s.qx : x2, y0, x2,P.y, Math.max(1,1.3*DPR), c[0]|0,c[1]|0,c[2]|0, 0.85); s.qx=x2; }
     else {
     sctx.strokeStyle=`rgba(${cs},0.85)`;
     sctx.lineWidth=Math.max(1,1.3*DPR);
@@ -3488,7 +3568,7 @@ function render(dt){
 
   /* v0.24：投影に使うカメラの値。尾と火の粉では proj() を呼ばず、同じ式をその場で計算する
      （1コマに数万回呼ぶため、関数呼び出しと結果の書き出しの手間が効く） */
-  const pjW2=W/2-PANX, pjH2=H/2, pjF=focal, pjC=cp, pjS=sp, pjE=EYE;   // v0.39：見回し（proj() と同じずらし）
+  const pjW2=OX0+W/2-PANX+S3S, pjH2=H/2, pjF=focal, pjC=cp, pjS=sp, pjE=EYE;   // v0.39：見回し（proj() と同じずらし）
   // 星
   /* v0.26：星のループを WebGL と 2D で分けた。WebGL のほうは
      ・proj() を呼ばず、投影をその場で計算する（結果を P に書き出す手間をなくす）
@@ -3500,10 +3580,11 @@ function render(dt){
     const gbufReserve=(Bf,cnt)=>{ const need=(Bf.n+cnt)*Bf.f; if(need>Bf.a.length){ let L=Bf.a.length; while(L<need) L*=2; const na=new Float32Array(L); na.set(Bf.a); Bf.a=na; } };
     gbufReserve(LT, nS); gbufReserve(LC, nS*16);   // v0.33：尾の区間は最大 16（柳）。v0.30〜0.32 は 6 本分しか確保しておらず、蜂・柳で配列の外に書いていた
     gbufReserve(SC, nS*2);
-    const LTA=LT.a, LCA=LC.a, SCA=SC.a;
-    let nLT=LT.n, nLC=LC.n, nSC=SC.n;
+    if(TWO){ gbufReserve(LT2, nS); gbufReserve(LC2, nS*16); gbufReserve(SC2, nS*2); }   // v0.71
+    const LTA=LT.a, LCA=LC.a, SCA=SC.a, LTB=LT2.a, LCB=LC2.a, SCB=SC2.a;
+    let nLT=LT.n, nLC=LC.n, nSC=SC.n, nLT2=LT2.n, nLC2=LC2.n, nSC2=SC2.n;
     const dpr=DPR;
-    const TG=TRAIL_GAIN, TWd=TRAIL_WIDTH, CR=CORE_RADIUS, Wv=W, Hv=H;
+    const TG=TRAIL_GAIN, TWd=TRAIL_WIDTH, CR=CORE_RADIUS, Wv=WF, Hv=H;
     const lwMax=2.0*dpr, lwMin=0.8*dpr, twMin=0.6*dpr;
     const g035=0.5*G*0.35;
     const TG0=TAIL_GOLD_C[0], TG1=TAIL_GOLD_C[1], TG2=TAIL_GOLD_C[2];
@@ -3512,10 +3593,11 @@ function render(dt){
       if(p.ig>0) continue;                                 // 点火前は描かない
       // proj(p.x,p.y,p.z,P) と同じ計算
       const pz=p.z, yy0=p.y-pjE, zr0=pz*pjC-yy0*pjS, yr0=pz*pjS+yy0*pjC, Pd=-zr0;
-      if(Pd<6){ p.px=null; continue; }
-      const Ps=pjF/Pd, Px=pjW2+p.x*Ps, Py=pjH2-yr0*Ps;
+      if(Pd<6){ p.px=null; p.qx=null; continue; }
+      const Ps=pjF/Pd, Px=pjW2+(p.x-S3X)*Ps, Py=pjH2-yr0*Ps;
       const b=bright(p), sK=p.gt>=0 ? 0 : stbK(p);   /* v0.34：地面の下の星は見せない（尾だけ描く） */                       // v0.30：sK＝点滅
-      if(b<=0.004){ p.px=Px; p.py=Py; continue; }
+      const Px2=TWO ? Px+EA+EB*Ps : 0, Lx=Px-OX0;           // v0.71：Px2＝2つ目の目の横位置、Lx＝目の枠の中の横位置（照明の集計用）
+      if(b<=0.004){ p.px=Px; p.py=Py; p.qx=Px2; continue; }
       const c=colorOf(p);
       const R=c[0]|0, Gc=c[1]|0, B=c[2]|0;
       const wI = p.ds*Ps*dpr;
@@ -3529,7 +3611,7 @@ function render(dt){
       const Ly=p.Ly, Bk=p.B;
       const dg = (Ly && Bk && Bk.layers.length>=2) ? Ly.dg : 1;
       if(Ly){ Ly.cv += Math.min(1,a) * lw * Math.max(lw, hyp2(Px-x0, Py-y0));
-              if(Px<Ly.x0)Ly.x0=Px; if(Px>Ly.x1)Ly.x1=Px; }
+              if(Lx<Ly.x0)Ly.x0=Lx; if(Lx>Ly.x1)Ly.x1=Lx; }
       a *= dg;
       // 光跡（pushLine(LT, …) と同じ）
       let at = a*TG;
@@ -3540,6 +3622,9 @@ function render(dt){
           const o=nLT*9; nLT++;
           LTA[o]=x0; LTA[o+1]=y0; LTA[o+2]=Px; LTA[o+3]=Py; LTA[o+4]=w;
           LTA[o+5]=R; LTA[o+6]=Gc; LTA[o+7]=B; LTA[o+8]=al>1?1:al;
+          if(TWO){ const o2=nLT2*9; nLT2++;                  // v0.71：2つ目の目
+            LTB[o2]=p.qx!==null? p.qx : Px2; LTB[o2+1]=y0; LTB[o2+2]=Px2; LTB[o2+3]=Py; LTB[o2+4]=w;
+            LTB[o2+5]=R; LTB[o2+6]=Gc; LTB[o2+7]=B; LTB[o2+8]=al>1?1:al; }
         }
       }
       // 尾
@@ -3557,7 +3642,7 @@ function render(dt){
           const tri=tr|0, tgi=tg|0, tbi=tb|0, d08=0.08*p.life;
           const HB=HIST, hb=p.hs*HIST_S, hh=p.hh, hn=p.hn, o0=hb+hh*4, px0=p.x, py0=p.y, pz0=pz;
           const h0a=HB[o0+3];
-          let qx=Px, qy=Py, m=0;
+          let qx=Px, qy=Py, m=0, qss=Ps;                    // v0.71：qss＝1つ前の点の縮尺（2つ目の目の横位置に使う）
           /* v0.54：濃さは点ごとに求め、区間は両端の濃さのあいだをなめらかに変える（つなぎ目で段にならない）。
              点 k の濃さは v0.53 の区間 k の濃さ（FW[k]）、星の位置（k=0）は 1 */
           let qat=0, qal=0, qe=pa+p.tk*997, qs=0;           // v0.64：qe＝1つ前の点の「火花が出た時刻」（星ごとにずらす）、qs＝1つ前の点の先端からの時間の割合
@@ -3585,15 +3670,15 @@ function render(dt){
             const al=Math.min(1,at2/(1+at2*0.6));
             const yy=y-pjE, zr=z*pjC-yy*pjS, yr=z*pjS+yy*pjC, dd=-zr;
             if(dd<6) break;
-            const ss=pjF/dd; let px=pjW2+x*ss, py=pjH2-yr*ss;
+            const ss=pjF/dd; let px=pjW2+(x-S3X)*ss, py=pjH2-yr*ss, pss=ss;
             /* v0.34：地面（y=0）より下の部分は描かない。地面をまたぐ区間は交わる点で切る */
             if(y<0 || wy<0){
-              if(y<0 && wy<0){ wx=x; wy=y; wz=z; qx=px; qy=py; qat=at2; qal=al; qe=te; qs=ts; continue; }
+              if(y<0 && wy<0){ wx=x; wy=y; wz=z; qx=px; qy=py; qss=ss; qat=at2; qal=al; qe=te; qs=ts; continue; }
               const f=wy/(wy-y), cx=wx+(x-wx)*f, cz=wz+(z-wz)*f;
               const cyy=-pjE, czr=cz*pjC-cyy*pjS, cyr=cz*pjS+cyy*pjC, cdd=-czr;
-              if(cdd<6){ wx=x; wy=y; wz=z; qx=px; qy=py; qat=at2; qal=al; qe=te; qs=ts; continue; }
-              const cs=pjF/cdd, cpx=pjW2+cx*cs, cpy=pjH2-cyr*cs;
-              if(wy<0){ qx=cpx; qy=cpy; } else { px=cpx; py=cpy; }
+              if(cdd<6){ wx=x; wy=y; wz=z; qx=px; qy=py; qss=ss; qat=at2; qal=al; qe=te; qs=ts; continue; }
+              const cs=pjF/cdd, cpx=pjW2+(cx-S3X)*cs, cpy=pjH2-cyr*cs;
+              if(wy<0){ qx=cpx; qy=cpy; qss=cs; } else { px=cpx; py=cpy; pss=cs; }
             }
             wx=x; wy=y; wz=z;
             if(Ly) Ly.cv += Math.min(1,(qat+at2)*0.5)*tw*hyp2(px-qx,py-qy)*0.5;
@@ -3602,9 +3687,12 @@ function render(dt){
               LCA[o]=qx; LCA[o+1]=qy; LCA[o+2]=px; LCA[o+3]=py; LCA[o+4]=tpW!==1 ? tw*(1+(tpW-1)*tipF((qs+ts)*0.5)) : tw;   // v0.65：先端ほど太く
               { const wv=TIP_W*tipF((qs+ts)*0.5); LCA[o+5]=wv>0?tri+(TIP_C[0]-tri)*wv:tri; LCA[o+6]=wv>0?tgi+(TIP_C[1]-tgi)*wv:tgi; LCA[o+7]=wv>0?tbi+(TIP_C[2]-tbi)*wv:tbi; }   // v0.65：先端ほど白く
               LCA[o+8]=qal; LCA[o+9]=al; LCA[o+10]=qe; LCA[o+11]=te; LCA[o+12]=qs; LCA[o+13]=ts;
+              if(TWO){ const o2=nLC2*LC_F; nLC2++;            // v0.71：2つ目の目は横位置だけ違う
+                for(let j=0;j<LC_F;j++) LCB[o2+j]=LCA[o+j];
+                LCB[o2]=qx+EA+EB*qss; LCB[o2+2]=px+EA+EB*pss; }
             }
             qat=at2; qal=al; qe=te; qs=ts;
-            qx=px; qy=py;
+            qx=px; qy=py; qss=pss;
           }
         }
       }
@@ -3627,25 +3715,27 @@ function render(dt){
           if(a1>0 && !(Px<-m1||Px>Wv+m1||Py<-m1||Py>Hv+m1)){
             const o=nSC*8; nSC++;
             SCA[o]=Px; SCA[o+1]=Py; SCA[o+2]=rh; SCA[o+3]=(cr|0)&0xF8; SCA[o+4]=(cg|0)&0xF8; SCA[o+5]=(cb|0)&0xF8; SCA[o+6]=a1; SCA[o+7]=0;
+            if(TWO){ const o2=nSC2*8; nSC2++; for(let j=0;j<8;j++) SCB[o2+j]=SCA[o+j]; SCB[o2]=Px2; }   // v0.71
           }
           if(ah>0.01){
             const r2=rc*0.8, a2=Math.min(1,ah), m2=r2+2;
             if(!(Px<-m2||Px>Wv+m2||Py<-m2||Py>Hv+m2)){
               const o=nSC*8; nSC++;
               SCA[o]=Px; SCA[o+1]=Py; SCA[o+2]=r2; SCA[o+3]=0; SCA[o+4]=0; SCA[o+5]=0; SCA[o+6]=a2; SCA[o+7]=warm?1:2;
+              if(TWO){ const o2=nSC2*8; nSC2++; for(let j=0;j<8;j++) SCB[o2+j]=SCA[o+j]; SCB[o2]=Px2; }   // v0.71
             }
           }
         }
       }
       const pI=p.I||1;
       const ill=b*sK*pI*Math.min(3.0, q07*q07);
-      envR+=R*ill; envG+=Gc*ill; envB+=B*ill; envL+=ill; envXs+=Px*ill;
+      envR+=R*ill; envG+=Gc*ill; envB+=B*ill; envL+=ill; envXs+=Lx*ill;
       envBraw+=b*sK*pI; envBD+=b*sK*pI*Pd;
-      if(Bk){ Bk.l+=ill; Bk.r+=R*ill; Bk.g+=Gc*ill; Bk.b+=B*ill; Bk.sxs+=Px*ill;
-              if(Px<Bk.x0)Bk.x0=Px; if(Px>Bk.x1)Bk.x1=Px; }
-      p.px=Px; p.py=Py;
+      if(Bk){ Bk.l+=ill; Bk.r+=R*ill; Bk.g+=Gc*ill; Bk.b+=B*ill; Bk.sxs+=Lx*ill;
+              if(Lx<Bk.x0)Bk.x0=Lx; if(Lx>Bk.x1)Bk.x1=Lx; }
+      p.px=Px; p.py=Py; p.qx=Px2;
     }
-    LT.n=nLT; LC.n=nLC; SC.n=nSC;
+    LT.n=nLT; LC.n=nLC; SC.n=nSC; LT2.n=nLT2; LC2.n=nLC2; SC2.n=nSC2;
   } else
   for(const p of stars){
     if(p.ig>0) continue;                                   // 点火前は描かない
@@ -3732,14 +3822,14 @@ function render(dt){
           // proj(x,y,z,PT) と同じ計算
           const yy=y-pjE, zr=z*pjC-yy*pjS, yr=z*pjS+yy*pjC, dd=-zr;
           if(dd<6) break;
-          const ss=pjF/dd; let px=pjW2+x*ss, py=pjH2-yr*ss;
+          const ss=pjF/dd; let px=pjW2+(x-S3X)*ss, py=pjH2-yr*ss;
           /* v0.34：地面（y=0）より下の部分は描かない。地面をまたぐ区間は交わる点で切る */
           if(y<0 || wy<0){
             if(y<0 && wy<0){ wx=x; wy=y; wz=z; qx=px; qy=py; continue; }
             const f=wy/(wy-y), cx=wx+(x-wx)*f, cz=wz+(z-wz)*f;
             const cyy=-pjE, czr=cz*pjC-cyy*pjS, cyr=cz*pjS+cyy*pjC, cdd=-czr;
             if(cdd<6){ wx=x; wy=y; wz=z; qx=px; qy=py; continue; }
-            const cs=pjF/cdd, cpx=pjW2+cx*cs, cpy=pjH2-cyr*cs;
+            const cs=pjF/cdd, cpx=pjW2+(cx-S3X)*cs, cpy=pjH2-cyr*cs;
             if(wy<0){ qx=cpx; qy=cpy; } else { px=cpx; py=cpy; }
           }
           wx=x; wy=y; wz=z;
@@ -3822,7 +3912,12 @@ function render(dt){
     const u=f.age/f.life, r=(f.r0+(f.r1-f.r0)*u)*P.s, a=Math.pow(1-u,1.4)*0.46*FLASH_VIS;
     const rr2=Math.max(1,r);
     fctx.globalAlpha=Math.min(1,a);
-    fctx.drawImage(FLASH_SPR, P.x-rr2, P.y-rr2, rr2*2, rr2*2);
+    if(!TWO) fctx.drawImage(FLASH_SPR, P.x-rr2, P.y-rr2, rr2*2, rr2*2);
+    else for(let e=0;e<2;e++){                             // v0.71：目ごとの枠に切って描く
+      const fx=P.x+OX0+(e ? EA+EB*P.s : 0), ox=S3E.ox[e];
+      fctx.save(); fctx.beginPath(); fctx.rect(ox,0,W,H); fctx.clip();
+      fctx.drawImage(FLASH_SPR, fx-rr2, P.y-rr2, rr2*2, rr2*2); fctx.restore();
+    }
     fctx.globalAlpha=1;
     hadFlash=true;
     /* 閃光は一瞬だが、地上・水面・煙を最も強く照らす光源である。
@@ -3856,7 +3951,7 @@ function render(dt){
     const o=i*EMS;
     const ez=F[o+EZ_], yy=F[o+EY_]-pjE, zr=ez*pjC-yy*pjS, yr=ez*pjS+yy*pjC, Pd=-zr;
     if(Pd<6) continue;
-    const Ps=pjF/Pd, Px=pjW2+F[o+EX_]*Ps, Py=pjH2-yr*Ps;
+    const Ps=pjF/Pd, Px=pjW2+(F[o+EX_]-S3X)*Ps, Py=pjH2-yr*Ps, Lx=Px-OX0;   // v0.71：Lx＝目の枠の中の横位置
     const u=F[o+EAGE]/F[o+ELIFE];
     let b=pw1(PT115,1-u,1.15)*(u<0.06?u/0.06:1)*(1+0.5*F[o+EFL]);
     if(b<=0.012) continue;
@@ -3872,17 +3967,17 @@ function render(dt){
     if(eLy){ eLy.cv += Math.min(1,a)*s2*s2; if(F[o+EM2]) a *= eLy.dg; }
     a=a/(1+a*0.75);
     if(a<0.008) continue;
-    if(GLON) pushSpr(ST, Px,Py, s2, R,Gc,B, Math.round(a*1000)/1000, 3);
+    if(GLON){ pushSpr(ST, Px,Py, s2, R,Gc,B, Math.round(a*1000)/1000, 3); if(TWO) pushSpr(ST2, Px+EA+EB*Ps,Py, s2, R,Gc,B, Math.round(a*1000)/1000, 3); }
     else {
     sctx.fillStyle=`rgba(${R},${Gc},${B},${a.toFixed(3)})`;
     sctx.fillRect(Px-s2*0.5, Py-s2*0.5, s2, s2);
     }
     const ill2=b*0.35*F[o+EI]*Math.min(3.0, q07*q07);
-    envR+=R*ill2; envG+=Gc*ill2; envB+=B*ill2; envL+=ill2; envXs+=Px*ill2;
+    envR+=R*ill2; envG+=Gc*ill2; envB+=B*ill2; envL+=ill2; envXs+=Lx*ill2;
     envBraw+=b*0.35; envBD+=b*0.35*Pd;
     const Bk=E.B[i];
-    if(Bk){ Bk.l+=ill2; Bk.r+=R*ill2; Bk.g+=Gc*ill2; Bk.b+=B*ill2; Bk.sxs+=Px*ill2;
-            if(Px<Bk.x0)Bk.x0=Px; if(Px>Bk.x1)Bk.x1=Px; }
+    if(Bk){ Bk.l+=ill2; Bk.r+=R*ill2; Bk.g+=Gc*ill2; Bk.b+=B*ill2; Bk.sxs+=Lx*ill2;
+            if(Lx<Bk.x0)Bk.x0=Lx; if(Lx>Bk.x1)Bk.x1=Lx; }
   }
   }
 
@@ -3958,9 +4053,15 @@ function render(dt){
 
   ctx.setTransform(1,0,0,1,0,0);
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
-  ctx.fillStyle='#03050B'; ctx.fillRect(0,0,W,H);          // 揺れで露出する縁を埋める
+  ctx.fillStyle='#03050B'; ctx.fillRect(0,0,WF,H);         // 揺れで露出する縁を埋める
+  /* v0.71：空・照明・煙は目ごとの枠に描く（1画面のときは枠が1つで、切り抜きもしない）。
+     星は WebGL で左右を一度に描いたものを、あとで1回だけ重ねる */
+  let addC=false;
+  for(let e=0;e<S3E.n;e++){
+  s3Eye(e);
   ctx.save();
-  ctx.translate(sx,sy);
+  if(TWO){ ctx.beginPath(); ctx.rect(S3E.ox[e],0,W,H); ctx.clip(); }
+  ctx.translate(S3E.ox[e]+sx,sy);
 
   ctx.drawImage(bg,bgX(),0);
 
@@ -3974,10 +4075,10 @@ function render(dt){
   if(lumEnv>0.008 || act.length){
     const lw2=litBuf.width, lh2=litBuf.height;
     const tint=`rgb(${litCol[0]|0},${litCol[1]|0},${litCol[2]|0})`;
-    const put=(src,alpha)=>{
+    const put=(src,alpha,dx)=>{                                 // v0.70：dx＝3D で手前の景色をずらす量
       if(alpha<0.004) return;
       lbx.globalCompositeOperation='copy';
-      lbx.drawImage(src,PM+PANX,0,W,H,0,0,lw2,lh2);
+      lbx.drawImage(src,PM+PANX-(dx||0),0,W,H,0,0,lw2,lh2);
       lbx.globalCompositeOperation='source-in';
       lbx.fillStyle=tint; lbx.fillRect(0,0,lw2,lh2);
       lbx.globalCompositeOperation='source-over';
@@ -4094,12 +4195,19 @@ function render(dt){
   }
 
   tmLap('smk');
+  addC = ctx.globalCompositeOperation==='lighter';
+  ctx.restore();
+  }
+  s3Eye(0);
+  ctx.save();
+  ctx.translate(sx,sy);
+  ctx.globalCompositeOperation = addC ? 'lighter' : 'source-over';
   if(GLON){
     /* v0.22：WebGL で描いた T と C を1枚にして重ねる。ここでの合成方法は、
        照明や煙を描いたかどうかで lighter か source-over のどちらかになる（v0.21 と同じ）。
        WebGL 側で同じ式になるようにまとめる */
     glDraw(ctx.globalCompositeOperation==='lighter');
-    ctx.drawImage(glc, 0,0,W,H, 0,0,W,H);
+    ctx.drawImage(glc, 0,0,WF,H, 0,0,WF,H);
   } else {
   ctx.drawImage(spark,0,0);
   ctx.drawImage(coreC,0,0);                               // v0.19：発光点
@@ -4142,15 +4250,21 @@ function render(dt){
     const bg2=Math.min(1,EXPO*BLOOM*adaptGain*1.55);
     /* v0.43：実写との比較③。玉のまわりのにじみを約3割強く（広いにじみほど強く）。スマホ動画の白飛びほどにはしない */
     const wb=WHITEOUT?WO_BLOOM:1;                         // v0.44：白飛び
-    ctx.globalAlpha=Math.min(1,0.40*bg2*wb); ctx.drawImage(bl1,0,0,W,H);
-    ctx.globalAlpha=Math.min(1,0.58*bg2*wb); ctx.drawImage(bl2,0,0,W,H);
-    ctx.globalAlpha=Math.min(1,0.42*bg2*wb); ctx.drawImage(bl3,0,0,W,H);
+    ctx.globalAlpha=Math.min(1,0.40*bg2*wb); ctx.drawImage(bl1,0,0,WF,H);
+    ctx.globalAlpha=Math.min(1,0.58*bg2*wb); ctx.drawImage(bl2,0,0,WF,H);
+    ctx.globalAlpha=Math.min(1,0.42*bg2*wb); ctx.drawImage(bl3,0,0,WF,H);
     if(WHITEOUT){                                          // 白飛び：色を抜いたにじみを重ねて芯を白く、にじみをもう一度重ねて光をあふれさせる
-      ctx.filter='grayscale(1)'; ctx.globalAlpha=Math.min(1,WO_WHITE*bg2); ctx.drawImage(bl1,0,0,W,H); ctx.filter='none';
-      ctx.globalAlpha=Math.min(1,0.30*bg2); ctx.drawImage(bl2,0,0,W,H); ctx.drawImage(bl3,0,0,W,H); }
+      ctx.filter='grayscale(1)'; ctx.globalAlpha=Math.min(1,WO_WHITE*bg2); ctx.drawImage(bl1,0,0,WF,H); ctx.filter='none';
+      ctx.globalAlpha=Math.min(1,0.30*bg2); ctx.drawImage(bl2,0,0,WF,H); ctx.drawImage(bl3,0,0,WF,H); }
     ctx.globalAlpha=1;
   }
   tmLap('bloom');
+  ctx.restore();
+  for(let e=0;e<S3E.n;e++){                               // v0.71：水面と前景も目ごとの枠に
+  s3Eye(e);
+  ctx.save();
+  if(TWO){ ctx.beginPath(); ctx.rect(S3E.ox[e],0,W,H); ctx.clip(); }
+  ctx.translate(S3E.ox[e]+sx,sy);
 
   /* 水面（§3.7f の修正版）
      v0.01／仕様書 v2.00 は「地平線で上下反転した鏡像」を想定していたが、
@@ -4252,13 +4366,16 @@ function render(dt){
      花火の尾が人影の手前に降っていた。 */
   ctx.globalAlpha=1;
   ctx.globalCompositeOperation='source-over';
-  ctx.drawImage(fgDark,bgX(),0);
-  if(nearPut && nearLitA>0.004) nearPut(bgNear, nearLitA);   // 人影の縁だけが光る
-  nearPut=null; nearLitA=0;
+  ctx.drawImage(fgDark,bgX()+S3FG,0);                    // v0.70：3D では手前に浮かせる（S3FG）
+  if(nearPut && nearLitA>0.004) nearPut(bgNear, nearLitA, S3FG);   // 人影の縁だけが光る
 
   ctx.globalAlpha=1;
   ctx.globalCompositeOperation='source-over';
   ctx.restore();
+  }
+  nearPut=null; nearLitA=0;
+  if(TWO) s3Mask();                                       // v0.71：枠の外（にじみのはみ出し）を黒く
+  s3EyeOff();
   tmLap('fg');
 }
 
@@ -4321,6 +4438,7 @@ function frame(now){
   tmMark=performance.now();
   update(dt);
   tmLap('upd');
+  if(s3Want()!==S3.act) resize();                       // v0.70：向き・描き方・入切が変わった
   render(dt);
   if(MS.on) msEnd();
   fpsFrames++;
@@ -5033,7 +5151,7 @@ addEventListener('keydown', e=>{
    ・設定は端末に保存する（読めない環境では既定値で動く）
    ============================================================ */
 const SET_KEY='momo_fireworks_settings';
-const SET={se:100, bgm:40, seMute:false, bgmMute:false, stat:false, gl:true, wo:true, venue:true, gyro:true};   // v0.54：gyro＝携帯の傾きで視線（既定は入）   // v0.50：venue＝会場の響き（既定は入）   // v0.44：wo＝白飛び（既定は入）
+const SET={s3sp:36, s3dp:8, s3x:false, se:100, bgm:40, seMute:false, bgmMute:false, stat:false, gl:true, wo:true, venue:true, gyro:true};   // v0.54：gyro＝携帯の傾きで視線（既定は入）   // v0.50：venue＝会場の響き（既定は入）   // v0.44：wo＝白飛び（既定は入）
 try{ const o=JSON.parse(localStorage.getItem(SET_KEY)||'null'); if(o) for(const k in SET) if(k in o) SET[k]=o[k]; }catch(e){}
 function saveSet(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(SET)); }catch(e){} }
 const $=id=>document.getElementById(id);
@@ -5145,6 +5263,20 @@ function gyRecenter(){
   setPan(0); gySetPitch(GY.pitch0);
 }
 $('recenter').addEventListener('click', ()=>{ $('recenter').blur(); gyRecenter(); });
+/* v0.70：3D（左右2画面）の操作。入切は保存しない（毎回 2D で始まる）。間隔・強さ・見方は保存する */
+function s3Sync(){
+  $('s3Btn').classList.toggle('on', S3.on);
+  $('s3Fld').style.display = S3.on ? '' : 'none';
+  $('s3Sp').value=S3.sp; $('s3SpV').textContent=S3.sp+'%';
+  $('s3Dp').value=S3.dp; $('s3DpV').textContent=S3.dp;
+  $('s3Par').classList.toggle('on', !S3.cross); $('s3Crs').classList.toggle('on', S3.cross);
+}
+S3.sp=+SET.s3sp||36; S3.dp=+SET.s3dp||0; S3.cross=!!SET.s3x; s3Sync();
+$('s3Btn').addEventListener('click', ()=>{ $('s3Btn').blur(); S3.on=!S3.on; s3Sync(); resize(); });
+$('s3Par').addEventListener('click', ()=>{ S3.cross=false; SET.s3x=false; saveSet(); s3Sync(); });
+$('s3Crs').addEventListener('click', ()=>{ S3.cross=true; SET.s3x=true; saveSet(); s3Sync(); });
+$('s3Sp').addEventListener('input', e=>{ S3.sp=+e.target.value; SET.s3sp=S3.sp; saveSet(); s3Sync(); if(S3.act) resize(); });
+$('s3Dp').addEventListener('input', e=>{ S3.dp=+e.target.value; SET.s3dp=S3.dp; saveSet(); s3Sync(); });
 $('gyroChk').addEventListener('change', e=>{
   SET.gyro=e.target.checked; saveSet(); syncSetUI();
   if(SET.gyro){ if(inShow()) gyRequest(); } else { GY.on=false; GY.calInv=null; }   // v0.56：受け取りは続ける（自動回転の案内に使う）

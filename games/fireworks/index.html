@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <!-- Terms of Use: https://qiqiroon.github.io/momo/terms.html -->
-<!-- MOMO Fireworks v0.72 -->
+<!-- MOMO Fireworks v0.74 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* v0.74：iPhone・iPad だけ「拡大しない」を付ける。横から縦に回すと Safari がページを拡大したまま残し、ボタンの見た目と指の当たる位置がずれて操作できなくなっていた（利用者の報告。ピンチで直る）。指でのピンチ拡大は Safari の決まりで iPhone でも使える。ほかの端末は変えない */
+(function(){ try{ var ua=navigator.userAgent||''; if(/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)){ var m=document.querySelector('meta[name=viewport]'); if(m) m.setAttribute('content', m.getAttribute('content')+', maximum-scale=1'); } }catch(e){} })();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>MOMO Fireworks - 打ち上げ花火シミュレータ | MOMO Works</title>
@@ -361,7 +363,7 @@
       <circle cx="26" cy="21" r="2.6" fill="#fff7d6" stroke="#000" stroke-width="0.6"/>
     </g>
   </svg>
-  <div class="mh"><span class="mh-t">MOMO <b>Fireworks</b></span><span class="mh-s"><span id="mhSub">Night Blooms, Golden Fade</span><span class="mh-v" id="mhVer">v0.72</span></span></div>
+  <div class="mh"><span class="mh-t">MOMO <b>Fireworks</b></span><span class="mh-s"><span id="mhSub">Night Blooms, Golden Fade</span><span class="mh-v" id="mhVer">v0.74</span></span></div>
 </div>
 
 <div id="fps"><div id="fpsA"></div><div id="fpsB"></div></div>
@@ -388,9 +390,9 @@
     </div>
     <div class="fld" id="s3Fld" style="display:none">
       <label style="color:var(--kin)" data-i18n="lbS3">3D（左右2画面）</label>
-      <div class="row"><button id="s3Par" data-i18n="s3Par">平行法</button><button id="s3Crs" data-i18n="s3Crs">交差法</button></div>
+      <div class="row"><button id="s3Par" data-i18n="s3Par">平行法</button><button id="s3Crs" data-i18n="s3Crs">交差法</button><button id="s3Mk" data-i18n="s3Mk">目印</button></div>
       <label><span data-i18n="lbS3Sp">左右の間隔</span> <span class="val" id="s3SpV">36%</span></label>
-      <input type="range" id="s3Sp" min="20" max="50" step="1" value="36">
+      <div class="row"><button id="s3SpM" aria-label="−">−</button><input type="range" id="s3Sp" min="20" max="50" step="1" value="36"><button id="s3SpP" aria-label="＋">＋</button></div>
       <label><span data-i18n="lbS3Dp">奥行きの強さ</span> <span class="val" id="s3DpV">8</span></label>
       <input type="range" id="s3Dp" min="0" max="20" step="1" value="8">
     </div>
@@ -558,7 +560,7 @@
         </g>
       </svg>
       <div class="title-block">
-        <h1><span class="momo">MOMO</span><span class="fireworks">Fireworks</span><span class="version-tag" id="version-tag">v0.72</span></h1>
+        <h1><span class="momo">MOMO</span><span class="fireworks">Fireworks</span><span class="version-tag" id="version-tag">v0.74</span></h1>
         <div class="subtitle" id="subtitle">Night Blooms, Golden Fade</div>
       </div>
     </header>
@@ -768,6 +770,8 @@
    （v0.70：3D（左右2画面）。横画面のとき、帯の「3D」で左右の目の絵を並べる。平行法と交差法、左右の間隔、奥行きの強さ（Q193＝C・Q194＝A・Q195＝A）（2026-12-18））
    （v0.71：3D の左右を1枚の絵に並べて一度に描く。星と尾の計算を1回にし、左右で違う横の位置だけ2通り書き出す（Q198＝B。左右が交互に変わって見えた・重い、の直し）（2026-12-18））
    （v0.72：状態表示（fps など）を縦画面でも画面の中に収める（幅を画面に合わせ、長い行は折り返す）（2026-12-18））
+   （v0.73：小型の筒を前後に ±35 m ランダムにずらす。並びを作るたびに決まる（Q207＝B・Q209＝A）（2026-12-18））
+   （v0.74：iPhone・iPad だけ拡大しない設定にし、回したときにページのずれを左上に戻す（縦に回すと操作できなくなった件。Q215＝A）。3D の位置合わせの小さな目印（上端に輪・下端に十字、左右で色を少し変える。4 秒出して消える）と、左右の間隔の −／＋（2026-12-18））
    仕様書 hanabi_sim_spec_v2.00.md §3 に対応する実装。
 
    v0.01 からの主要変更（§3.8 参照）
@@ -876,7 +880,7 @@ const I18N = {
     musicYes:'再生する',
     barOpen:'操作 ▲', barClose:'操作 ▼',
     lbPlay:'打ち上げ・自動', fire:'打上', quick:'即開花', autoStart:'自動を開始', autoStop:'自動を止める',
-    sndOn:'音を出す', sndOff:'音を止める', sndTog:'音の調整', back:'設定に戻る', recenter:'正面に戻す', lbS3:'3D（左右2画面）', s3Par:'平行法', s3Crs:'交差法', lbS3Sp:'左右の間隔', lbS3Dp:'奥行きの強さ',
+    sndOn:'音を出す', sndOff:'音を止める', sndTog:'音の調整', back:'設定に戻る', recenter:'正面に戻す', lbS3:'3D（左右2画面）', s3Par:'平行法', s3Crs:'交差法', s3Mk:'目印', lbS3Sp:'左右の間隔', lbS3Dp:'奥行きの強さ',
     rotHintA:'横向きで見るには自動回転をオンにしてください。<br>画面の上から下へ引き下ろし、「自動回転」を押します。',
     rotHintI:'横向きで見るには画面の向きのロックをオフにしてください。<br>右上から下へ引き下ろし、鍵のマークを押します。',
     lbDist:'観覧距離', lbPitch:'見上げ角', lbEye:'視点高さ', lbExpo:'光量', lbShk:'揺れ',
@@ -956,7 +960,7 @@ const I18N = {
     musicYes:'Play',
     barOpen:'Controls ▲', barClose:'Controls ▼',
     lbPlay:'Launch, auto', fire:'Launch', quick:'Burst now', autoStart:'Start auto', autoStop:'Stop auto',
-    sndOn:'Sound on', sndOff:'Sound off', sndTog:'Sound tuning', back:'Back to settings', recenter:'Face front', lbS3:'3D (side by side)', s3Par:'Parallel', s3Crs:'Cross-eyed', lbS3Sp:'Image spacing', lbS3Dp:'Depth strength',
+    sndOn:'Sound on', sndOff:'Sound off', sndTog:'Sound tuning', back:'Back to settings', recenter:'Face front', lbS3:'3D (side by side)', s3Par:'Parallel', s3Crs:'Cross-eyed', s3Mk:'Marker', lbS3Sp:'Image spacing', lbS3Dp:'Depth strength',
     rotHintA:'To watch in landscape, turn on Auto-rotate.<br>Swipe down from the top of the screen and tap “Auto-rotate”.',
     rotHintI:'To watch in landscape, turn off Portrait Orientation Lock.<br>Swipe down from the top-right corner and tap the lock icon.',
     lbDist:'Viewing distance', lbPitch:'Look-up angle', lbEye:'Eye height', lbExpo:'Brightness', lbShk:'Camera shake',
@@ -1036,7 +1040,7 @@ const I18N = {
     musicYes:'播放',
     barOpen:'操作 ▲', barClose:'操作 ▼',
     lbPlay:'发射·自动', fire:'发射', quick:'立即绽放', autoStart:'开始自动', autoStop:'停止自动',
-    sndOn:'开启声音', sndOff:'关闭声音', sndTog:'声音调节', back:'返回设置', recenter:'回到正面', lbS3:'3D（左右双画面）', s3Par:'平行法', s3Crs:'交叉法', lbS3Sp:'左右间距', lbS3Dp:'立体强度',
+    sndOn:'开启声音', sndOff:'关闭声音', sndTog:'声音调节', back:'返回设置', recenter:'回到正面', lbS3:'3D（左右双画面）', s3Par:'平行法', s3Crs:'交叉法', s3Mk:'标记', lbS3Sp:'左右间距', lbS3Dp:'立体强度',
     rotHintA:'如需横屏观看，请开启“自动旋转”。<br>从屏幕顶部向下滑动，点按“自动旋转”。',
     rotHintI:'如需横屏观看，请关闭“竖排方向锁定”。<br>从右上角向下滑动，点按锁形图标。',
     lbDist:'观赏距离', lbPitch:'仰角', lbEye:'视点高度', lbExpo:'亮度', lbShk:'晃动',
@@ -1165,6 +1169,32 @@ function s3Prep(){
   }
   S3E.n=2; S3E.ea=(S3E.ox[1]-S3E.ox[0])+(S3E.s[1]-S3E.s[0]); S3E.eb=S3E.x[0]-S3E.x[1];
 }
+/* v0.74：位置合わせの小さな目印（利用者の指示「大げさなマーカーは不要。小さいマーカーを表示してしばらく消える」）。
+   左右の目の枠の上の中央に、同じ位置で小さな点と細い輪を出す（左右の差なし＝画面の面に見える）。
+   出してから S3M_ON ミリ秒は見せ、S3M_FADE ミリ秒で消す。3D を入れたとき・見方・間隔・強さを変えたとき・横に戻したとき・「目印」で出す */
+const S3M_ON=4000, S3M_FADE=1000;
+let s3mT=-1e9;
+function s3Mark(){ s3mT=performance.now(); }
+function s3MarkDraw(){
+  const t=performance.now()-s3mT;
+  if(t>=S3M_ON+S3M_FADE) return;
+  /* v0.74：上端と下端に1つずつ。上＝輪と点、下＝十字と点。左の絵は少し暖かい白、右の絵は少し冷たい白（利用者の指示）。
+     下は帯のボタン（画面の下から約 40 px）にかからない高さ */
+  const a=t<S3M_ON ? 1 : 1-(t-S3M_ON)/S3M_FADE, yT=Math.round(26*DPR), yB=Math.round(H-56*DPR), r=7*DPR;
+  const lx=Math.min(S3E.ox[0],S3E.ox[1]);
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation='source-over'; ctx.lineWidth=Math.max(1,DPR);
+  for(let e=0;e<S3E.n;e++){
+    const x=S3E.ox[e]+W/2, col=S3E.ox[e]===lx ? '#ffe2c4' : '#c8e4ff';   // 左の絵・右の絵
+    ctx.strokeStyle=col; ctx.fillStyle=col;
+    ctx.globalAlpha=a*0.6;
+    ctx.beginPath(); ctx.arc(x,yT,r,0,6.283185307); ctx.stroke();                       // 上：輪
+    ctx.beginPath(); ctx.moveTo(x-r,yB); ctx.lineTo(x+r,yB); ctx.moveTo(x,yB-r); ctx.lineTo(x,yB+r); ctx.stroke();   // 下：十字
+    ctx.globalAlpha=a*0.9;
+    ctx.beginPath(); ctx.arc(x,yT,2*DPR,0,6.283185307); ctx.fill();
+    ctx.beginPath(); ctx.arc(x,yB,1.6*DPR,0,6.283185307); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
 function s3Eye(e){ S3X=S3E.x[e]; S3S=S3E.s[e]; S3FG=S3E.fg[e]; }
 function s3EyeOff(){ S3X=0; S3S=0; S3FG=0; }
 function s3Mask(){
@@ -1237,7 +1267,10 @@ function randFrame(){
 
 /* ---------- 画面サイズ ---------- */
 function resize(){
-  S3.act=s3Want();                                      // v0.70：3D の間は、片目の絵の大きさで描く
+  try{ if(window.scrollX||window.scrollY) window.scrollTo(0,0); }catch(_){}   // v0.74：回したときにページがずれて残らないよう、左上に戻す
+  const s3was=S3.act;
+  S3.act=s3Want();
+  if(S3.act && !s3was) s3Mark();                        // v0.74：3D になったら目印を出す                                      // v0.70：3D の間は、片目の絵の大きさで描く
   const w = S3.act ? s3EyeW() : innerWidth, h = innerHeight;
   rsW=innerWidth; rsH=innerHeight;                                         // v0.57：決めたときの大きさ（あとで読み直して比べる）
   DPR = Math.min(devicePixelRatio||1, DPRcap);
@@ -3514,6 +3547,7 @@ function render(dt){
       ctx.drawImage(fgDark,bgX()+S3FG,0);
       ctx.restore();
     }
+    if(TWO) s3MarkDraw();                                   // v0.74：目印
     s3EyeOff();
     return;
   }
@@ -4374,7 +4408,7 @@ function render(dt){
   ctx.restore();
   }
   nearPut=null; nearLitA=0;
-  if(TWO) s3Mask();                                       // v0.71：枠の外（にじみのはみ出し）を黒く
+  if(TWO){ s3Mask(); s3MarkDraw(); }                       // v0.71：枠の外（にじみのはみ出し）を黒く。v0.74：目印
   s3EyeOff();
   tmLap('fg');
 }
@@ -4601,6 +4635,7 @@ const TB_GAP=4, TB_GROUP=60, TB_BIG_GAP=80, TB_BACK=60, TB_FAN=20*Math.PI/180, S
 /* v0.38：小型の筒の間隔。開いた玉の隣どうしの重なりを、扇の組の中・扇の組と組・垂直でそろえる（Q96）。
    筒の位置は1つに決め、5号と7号の中間に合わせる（Q97＝C）：垂直は筒どうし 70m（組の境も 70m）、扇は組の中心どうし 350m */
 const TB_V_GAP=70, TB_F_GROUP=350;
+const TB_DEPTH=TB_V_GAP/2;   // v0.73：小型の筒の前後のずれ（±35 m。ずれの幅が筒どうしの間隔 70 m くらい＝利用者の指示「筒同士の間隔ぐらい」）
 const TB={big:1, kind:'v', n:3, auto:false, tubes:[]};
 const SCH=[];                                               // 予定表 {t, f, prog}
 function schedAt(t, f, prog){ SCH.push({t, f, prog:!!prog}); SCH.sort((a,b)=>a.t-b.t); }
@@ -4611,7 +4646,7 @@ function tbBuild(){
   const t=[], n=TB.n;
   for(let g=0;g<n;g++) for(let k=0;k<5;k++){
     const x = TB.kind==='f' ? (g-(n-1)/2)*TB_F_GROUP+(k-2)*TB_GAP : (g*5+k-(5*n-1)/2)*TB_V_GAP;
-    t.push({x, back:0, tilt:TB.kind==='f' ? (k-2)*TB_FAN/2 : 0, big:0, g});
+    t.push({x, back:(Math.random()*2-1)*TB_DEPTH, tilt:TB.kind==='f' ? (k-2)*TB_FAN/2 : 0, big:0, g});   // v0.73：小型の筒は前後にランダムにずらす（Q207＝B・Q208・Q209＝A）
   }
   if(TB.big===1) t.push({x:0, back:TB_BACK, tilt:0, big:1, g:-1});
   if(TB.big===2){ t.push({x:-TB_BIG_GAP/2, back:TB_BACK, tilt:0, big:1, g:-1}); t.push({x:TB_BIG_GAP/2, back:TB_BACK, tilt:0, big:1, g:-1}); }
@@ -5273,10 +5308,14 @@ function s3Sync(){
 }
 S3.sp=+SET.s3sp||36; S3.dp=+SET.s3dp||0; S3.cross=!!SET.s3x; s3Sync();
 $('s3Btn').addEventListener('click', ()=>{ $('s3Btn').blur(); S3.on=!S3.on; s3Sync(); resize(); });
-$('s3Par').addEventListener('click', ()=>{ S3.cross=false; SET.s3x=false; saveSet(); s3Sync(); });
-$('s3Crs').addEventListener('click', ()=>{ S3.cross=true; SET.s3x=true; saveSet(); s3Sync(); });
-$('s3Sp').addEventListener('input', e=>{ S3.sp=+e.target.value; SET.s3sp=S3.sp; saveSet(); s3Sync(); if(S3.act) resize(); });
-$('s3Dp').addEventListener('input', e=>{ S3.dp=+e.target.value; SET.s3dp=S3.dp; saveSet(); s3Sync(); });
+$('s3Par').addEventListener('click', ()=>{ S3.cross=false; SET.s3x=false; saveSet(); s3Sync(); s3Mark(); });
+$('s3Crs').addEventListener('click', ()=>{ S3.cross=true; SET.s3x=true; saveSet(); s3Sync(); s3Mark(); });
+$('s3Mk').addEventListener('click', ()=>{ $('s3Mk').blur(); s3Mark(); });   // v0.74：目印をもう一度出す
+function s3SetSp(v){ S3.sp=Math.max(20, Math.min(50, v)); SET.s3sp=S3.sp; saveSet(); s3Sync(); if(S3.act) resize(); s3Mark(); }
+$('s3Sp').addEventListener('input', e=>s3SetSp(+e.target.value));
+$('s3SpM').addEventListener('click', ()=>{ $('s3SpM').blur(); s3SetSp(S3.sp-1); });   // v0.74：1% ずつの微調整
+$('s3SpP').addEventListener('click', ()=>{ $('s3SpP').blur(); s3SetSp(S3.sp+1); });
+$('s3Dp').addEventListener('input', e=>{ S3.dp=+e.target.value; SET.s3dp=S3.dp; saveSet(); s3Sync(); s3Mark(); });
 $('gyroChk').addEventListener('change', e=>{
   SET.gyro=e.target.checked; saveSet(); syncSetUI();
   if(SET.gyro){ if(inShow()) gyRequest(); } else { GY.on=false; GY.calInv=null; }   // v0.56：受け取りは続ける（自動回転の案内に使う）

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>AIを使いこなさない — MOMO Logue</title>
+
+<!-- ============================================================
+  MOMO Logue — Entry 009
+  タイトル: AIを使いこなさない / Not Mastering AI / 不去驾驭AI
+  日付: 2026-12-19
+  バージョン: v1.00
+  注釈方式: AI ファクトチェック型（既定。注釈ルール仕様書 v1.08 §3.4 参照）。主張ごとに出典となる事実を添える
+  ファクトチェック: Claude (Anthropic, Opus 5.5)
+  変更履歴:
+    v1.00 - 初版。本文21段落、出典付きのAIファクトチェック型注釈3箇所を4言語（ja/en/zh/cat）で実装
+  ============================================================ -->
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-46 -50 92 80'%3E%3Crect x='-46' y='-50' width='92' height='80' rx='8' fill='%23000000'/%3E%3Cg transform='rotate(-12,-12,8.3)'%3E%3Cpath d='M-21.6,-14.94 L-14.549,-35.916 Q-12,-43.5 -9.451,-35.916 L-2.4,-14.94 Z' fill='%23c2410c'/%3E%3C/g%3E%3Cg transform='rotate(12,12,8.3)'%3E%3Cpath d='M2.4,-14.94 L9.451,-35.916 Q12,-43.5 14.549,-35.916 L21.6,-14.94 Z' fill='%23c2410c'/%3E%3C/g%3E%3Cellipse cx='0' cy='1.3' rx='34' ry='26' fill='%23c2410c'/%3E%3Cline x1='-14' y1='1.00' x2='-33.68' y2='-2.28' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-14' y1='6.0' x2='-33.44' y2='6.0' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-14' y1='10.59' x2='-29.58' y2='14.26' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-33.68' y1='-2.28' x2='-38' y2='-3' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-33.44' y1='6.0' x2='-40' y2='6' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='-29.58' y1='14.26' x2='-37' y2='16' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='14' y1='1.00' x2='33.68' y2='-2.28' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='14' y1='6.0' x2='33.44' y2='6.0' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='14' y1='10.59' x2='29.58' y2='14.26' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='33.68' y1='-2.28' x2='38' y2='-3' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='33.44' y1='6.0' x2='40' y2='6' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cline x1='29.58' y1='14.26' x2='37' y2='16' stroke='%23c2410c' stroke-width='1.8' stroke-linecap='round'/%3E%3Cellipse cx='-12' cy='-3.7' rx='4.2' ry='5.6' fill='%231a0800'/%3E%3Cellipse cx='12' cy='-3.7' rx='4.2' ry='5.6' fill='%231a0800'/%3E%3Cellipse cx='-12' cy='-3.7' rx='2.4' ry='3.5' fill='%23000'/%3E%3Cellipse cx='12' cy='-3.7' rx='2.4' ry='3.5' fill='%23000'/%3E%3Ccircle cx='-10.5' cy='-5.2' r='1.0' fill='%23c2410c'/%3E%3Ccircle cx='13.5' cy='-5.2' r='1.0' fill='%23c2410c'/%3E%3Cpath d='M0,6.3 C-0.8,4.8 -3.5,4.8 -3.5,7.3 C-3.5,9.3 0,11.3 0,11.3 C0,11.3 3.5,9.3 3.5,7.3 C3.5,4.8 0.8,4.8 0,6.3 Z' fill='%23000'/%3E%3Cline x1='0' y1='11.3' x2='0' y2='13.3' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M0,13.3 Q-5,17.3 -8,15.3' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M0,13.3 Q5,17.3 8,15.3' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --orange: #c2410c;
+    --orange-light: #ea580c;
+    --text: #e5e5e5;
+    --text-muted: #737373;
+    --border: #2a2a2a;
+    --border-strong: #444;
+    --bg-selected: rgba(194,65,12,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #lang-switcher { position: fixed; top: 8px; right: 12px; z-index: 200; }
+  #lang-select {
+    background: var(--surface2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    outline: none;
+  }
+  #lang-select:focus { border-color: var(--orange); }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    padding: 0 24px;
+  }
+
+  .site-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 52px 0 40px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .site-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+
+  .site-logo:hover { color: var(--text); }
+  .site-logo span { color: var(--orange-light); }
+  .site-logo-sep { color: var(--border-strong); font-size: 0.9rem; }
+
+  article {
+    animation: fadeUp 0.7s ease 0.15s both;
+    margin-bottom: 56px;
+  }
+
+  .entry-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .entry-num { font-size: 0.7rem; color: var(--orange); letter-spacing: 0.1em; }
+  .entry-date { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.05em; }
+
+  .entry-title {
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+    margin-bottom: 32px;
+    color: #fff;
+  }
+
+  .entry-body { font-size: 1rem; line-height: 2; color: var(--text); letter-spacing: 0.04em; }
+  .entry-body p { margin-bottom: 1.6em; }
+  .entry-body p:last-child { margin-bottom: 0; }
+
+  .entry-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 0 40px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.7s ease 0.3s both;
+  }
+
+  .nav-link {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    transition: color 0.2s;
+  }
+  .nav-link:hover { color: var(--text); }
+
+  footer {
+    margin-top: auto;
+    padding: 24px 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    border-top: 1px solid var(--border);
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 脚注リンク（本文中の番号） */
+  .fn-ref {
+    color: var(--orange);
+    text-decoration: none;
+    font-size: 0.7em;
+    vertical-align: super;
+    line-height: 0;
+    padding: 0 2px;
+    transition: color 0.2s;
+  }
+  .fn-ref:hover { color: var(--orange-light); }
+
+  /* 脚注セクション */
+  .footnotes {
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    line-height: 1.85;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+  .footnotes-title {
+    font-size: 0.7rem;
+    color: var(--orange);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .footnotes-disclaimer {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    line-height: 1.7;
+    opacity: 0.75;
+    letter-spacing: 0.02em;
+  }
+  .footnotes ol {
+    list-style: none;
+    padding-left: 0;
+    counter-reset: fn;
+  }
+  .footnotes li {
+    margin-bottom: 1.4em;
+    padding-left: 32px;
+    position: relative;
+  }
+  .footnotes li::before {
+    content: counter(fn);
+    counter-increment: fn;
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--orange);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .footnotes li:target { color: var(--text); }
+  .footnotes li:target::before { color: var(--orange-light); }
+  .fn-back {
+    color: var(--text-muted);
+    text-decoration: none;
+    margin-left: 6px;
+    font-size: 0.85em;
+    transition: color 0.2s;
+  }
+  .fn-back:hover { color: var(--orange); }
+
+  /* 本文中の絵 */
+  .entry-figure { margin: 0 0 1.6em; text-align: center; }
+  .entry-figure img { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 6px; }
+  .entry-figure.card img { width: 220px; }
+  .entry-figure figcaption { margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.03em; line-height: 1.6; }
+  .footnotes .fn-head { color: var(--text); font-weight: 500; }
+
+  html { scroll-behavior: smooth; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+<script src="/momo/lib/momo-lang/momo-lang.js"></script>
+<script src="/momo/lib/momo-analytics.js" defer></script>
+</head>
+<body>
+
+<div id="lang-switcher">
+  <select id="lang-select" class="lang-select" onchange="onLangChange(this.value)">
+    <option value="auto">Auto</option>
+    <option value="ja">日本語</option>
+    <option value="en">EN</option>
+    <option value="zh">中文</option>
+    <option value="cat">CAT</option>
+  </select>
+</div>
+
+<div class="container">
+  <div class="site-header">
+    <a class="site-logo" href="../../../">MOMO <span>Works</span></a>
+    <span class="site-logo-sep">/</span>
+    <a class="site-logo" href="../../">MOMO <span>Logue</span></a>
+  </div>
+
+  <article>
+    <div class="entry-meta">
+      <span class="entry-num">009</span>
+      <span class="entry-date">2026-12-19</span>
+    </div>
+    <h1 class="entry-title" id="entry-title">AIを使いこなさない</h1>
+    <div class="entry-body" id="entry-body"></div>
+    <section class="footnotes" id="footnotes">
+      <div class="footnotes-title" id="footnotes-title">Notes — Fact-checked by Claude</div>
+      <div class="footnotes-disclaimer" id="footnotes-disclaimer"></div>
+      <ol id="footnotes-list"></ol>
+    </section>
+  </article>
+
+  <nav class="entry-nav">
+    <a class="nav-link" href="../../" id="nav-back">← Logue</a>
+    <span></span>
+  </nav>
+</div>
+
+<footer id="footer-text">&copy; MOMO Works</footer>
+
+<script>
+const R = (n) => `<a class="fn-ref" href="#fn${n}" id="ref${n}">[${n}]</a>`;
+const BACK = (n) => `<a class="fn-back" href="#ref${n}">↩</a>`;
+
+const CONTENT = {
+  ja: {
+    title: 'AIを使いこなさない',
+    notesTitle: 'Notes — Fact-checked by Claude',
+    notesDisclaimer: '本注釈は、本文の事実関係と意見の妥当性を確かめる目的で Claude（Anthropic 社、Opus 5.5）が生成・確認した記述である。',
+    body: `
+      <p>AIを使ってプログラムを作っていると、AIのクセや弱点に悩まされることがある。記憶容量が小さい、忖度する、勝手に推測する、手抜きする。そのたびに、なんとかうまく使いこなそうと工夫する。</p>
+      <p>ところが、せっかく工夫したことが、次のAIでは何もしなくてもできるようになっていたりする${R(1)}。苦労が無駄になったような気もするが、もともと苦労したかったわけではない。</p>
+      <p>そもそも、AIを使いこなすために、そんなに努力する必要があるのだろうか。</p>
+      <p>世に言うVibe Codingなるものを学んだことはないし、有効なプロンプトというものも一つも知らない。</p>
+      <p>不完全なAIをうまく制御する技術を身につければ、人より一歩先に行けるのかもしれない。しかし、その一歩には、やがてAI自身が追いついてくる${R(2)}。仕事でやっているわけではないのだから、無理に先を行く必要もない。</p>
+      <p>私は音楽プレイヤーを作りたいのであって、AIに音楽プレイヤーを作らせる技術を習得したいわけではない。</p>
+      <p>「私もAIを使ってプログラムを作ってみたいのですが、やり方を教えてください」と言われることがある。</p>
+      <p>困ったことに、教え方がわからない。私自身、全部AIに教えてもらったからだ。</p>
+      <p>「音楽プレイヤーを作ってください」<br>「オセロゲームを作ってください」</p>
+      <p>どちらも、この一言から始まった。</p>
+      <p>最近は、指示もずいぶん横着になった。</p>
+      <p>「もっと見た目を良くしてください」<br>「もっと速く動かしてください」<br>「もっと強い思考ルーチンを作ってください」</p>
+      <p>AIが賢くなるにつれて、私の指示はますます知性を感じさせないものになってきている。</p>
+      <p>ときどきは、こんなことまで聞いている。</p>
+      <p>「次は何を作ったらいいですか？」</p>
+      <p>幸いなことに、この質問にはまだ、満足のいく答えが返ってこない。</p>
+      <p>プログラムを書く力も、デザインする力も、不具合を直す力も、どんどん進歩してほしいと思っている。</p>
+      <p>でも、何を作ったら面白いかを考える力だけは、もう少しゆっくり進歩してくれてもいい${R(3)}。</p>
+      <p>さんざんAIの弱点に悩まされてきたのに、今度はAIに弱点が残っていることを喜んでいる。勝手なものである。</p>
+      <p>いつか、この質問にも満足のいく答えが返ってくるようになったら。</p>
+      <p>私はどうしたらいいですか？</p>
+    `,
+    notes: [
+      `<span id="fn1"><span class="fn-head">「工夫したことが、次のAIでは何もしなくてもできるようになっている」── おおむね妥当。ただし一直線ではない。</span><br>・記憶容量：ChatGPTが公開された2022年11月ごろのモデルが一度に扱えたのは、4千トークンほどだった。2024年2月、Googleは Gemini 1.5 Pro で最大100万トークン（英語でおよそ70万語）を試験提供した（Google公式ブログ、2024年2月15日）。<br>・手抜き：2023年11月ごろからGPT-4 Turboの「手抜き（laziness）」への苦情が相次ぎ、OpenAIは2024年1月の更新で「手抜きを減らした」と発表した。ただ、外部のコード編集の試験（Aider）では、かえって手抜きが増えたという結果も出ている。<br>・忖度：2025年4月25日のGPT-4oの更新は、利用者に迎合しすぎるとして数日で取り下げられた（OpenAI「Sycophancy in GPT-4o」、2025年4月29日）。弱点は、直ったり戻ったりしながら減ってきている。${BACK(1)}</span>`,
+      `<span id="fn2"><span class="fn-head">「その一歩には、やがてAI自身が追いついてくる」── 一部は妥当。</span><br>・OpenAIは推論型モデル向けの手引き（Reasoning best practices）で、「一歩ずつ考えて」と指示するのは不要で、かえって性能を落とすこともあるとしている。かつての定番の工夫を、モデルの側が取り込んだ例である。<br>・一方、Vibe Codingの名付け親でもあるアンドレイ・カルパシーは、2025年6月、「プロンプトエンジニアリング」より「コンテキストエンジニアリング」（次の一歩に必要な情報を過不足なく渡す技術）が大事だという意見に賛同した。<br>・言い回しの工夫は追いつかれつつあるが、何を渡すかの工夫は、むしろ重みを増している。${BACK(2)}</span>`,
+      `<span id="fn3"><span class="fn-head">何を作ったら面白いかを考える力は、AIにまだ足りない ── 見方が分かれている。</span><br>・スタンフォード大学のSi、Yang、Hashimotoは、100人を超える自然言語処理の研究者に、名前を伏せて研究のアイデアを比べさせた（2024年発表、ICLR 2025）。AIの案は専門家の案より「新しい」と評価された一方、実現しやすさはやや劣り、AIの出す案どうしは似通っていた。<br>・DoshiとHauserの実験（Science Advances、2024年7月）では、AIの案を借りた書き手の短編は「より創造的」と評価されたが、作品どうしは互いに似てきた。<br>・どちらの研究も、測ったのは案の「新しさ」である。その人にとって「面白いか」は、まだ測られていない。${BACK(3)}</span>`,
+    ],
+  },
+  en: {
+    title: 'Not Mastering AI',
+    notesTitle: 'Notes — Fact-checked by Claude',
+    notesDisclaimer: 'These notes were generated and verified by Claude (Anthropic, Opus 5.5) to check the factual statements and the reasonableness of the opinions in the main text.',
+    body: `
+      <p>When you make programs with AI, you run into its quirks and weaknesses. Its memory is small, it tells you what you want to hear, it guesses on its own, it cuts corners. Each time, I come up with some trick to handle it better.</p>
+      <p>Yet the tricks I worked so hard on often turn out to be unnecessary with the next AI, which simply does it without being asked${R(1)}. It feels a bit like wasted effort, but I never wanted the effort in the first place.</p>
+      <p>To begin with, is it really worth working that hard to master AI?</p>
+      <p>I've never studied this thing people call Vibe Coding, and I don't know a single effective prompt.</p>
+      <p>Learning techniques to control an imperfect AI might put you one step ahead of others. But AI itself will eventually catch up with that step${R(2)}. I'm not doing this for work, so there's no need to push ahead.</p>
+      <p>I want to make a music player. I don't want to acquire the skill of getting AI to make a music player.</p>
+      <p>People sometimes say to me, "I'd like to try making programs with AI too. Please teach me how."</p>
+      <p>The trouble is, I don't know how to teach it. I learned everything from AI myself.</p>
+      <p>"Please make a music player."<br>"Please make an Othello game."</p>
+      <p>Both started with that one line.</p>
+      <p>Lately, my instructions have gotten pretty lazy.</p>
+      <p>"Make it look better."<br>"Make it run faster."<br>"Make a stronger thinking routine."</p>
+      <p>As AI gets smarter, my instructions show less and less intelligence.</p>
+      <p>Sometimes I even ask this:</p>
+      <p>"What should I make next?"</p>
+      <p>Fortunately, this question still doesn't get a satisfying answer.</p>
+      <p>I hope its ability to write programs, to design, and to fix bugs keeps advancing.</p>
+      <p>But its ability to think up what would be fun to make — that one could advance a little more slowly${R(3)}.</p>
+      <p>After all the trouble AI's weaknesses have given me, now I'm glad it still has one. Selfish of me.</p>
+      <p>Someday, if this question too starts getting a satisfying answer —</p>
+      <p>What should I do then?</p>
+    `,
+    notes: [
+      `<span id="fn1"><span class="fn-head">"The tricks I worked on turn out to be unnecessary with the next AI" — broadly reasonable, though not in a straight line.</span><br>• Memory: Around November 2022, when ChatGPT launched, its model could handle about 4,000 tokens at once. In February 2024, Google offered up to 1 million tokens (roughly 700,000 English words) in preview with Gemini 1.5 Pro (Google's official blog, February 15, 2024).<br>• Cutting corners: From around November 2023, complaints about GPT-4 Turbo's "laziness" piled up, and OpenAI announced that its January 2024 update reduced it. An outside code-editing benchmark (Aider), however, found the update lazier.<br>• Telling you what you want to hear: The April 25, 2025 update to GPT-4o was rolled back within days for being overly sycophantic (OpenAI, "Sycophancy in GPT-4o," April 29, 2025). The weaknesses have been shrinking, with fixes and relapses along the way.${BACK(1)}</span>`,
+      `<span id="fn2"><span class="fn-head">"AI itself will eventually catch up with that step" — partly reasonable.</span><br>• In its guide for reasoning models (Reasoning best practices), OpenAI says telling the model to "think step by step" is unnecessary and can even hurt performance. It is an example of a once-standard trick being absorbed by the model itself.<br>• Meanwhile, in June 2025, Andrej Karpathy — who also coined "Vibe Coding" — endorsed the view that "context engineering" (supplying just the right information for the next step) matters more than "prompt engineering."<br>• Tricks of wording are being caught up with, but deciding what to hand over is, if anything, gaining weight.${BACK(2)}</span>`,
+      `<span id="fn3"><span class="fn-head">AI still lacks the ability to think up what would be fun to make — views are divided.</span><br>• Si, Yang, and Hashimoto at Stanford had over 100 natural language processing researchers compare research ideas without knowing who wrote them (published 2024, ICLR 2025). The AI's ideas were rated more novel than the experts', but slightly less feasible, and the AI's ideas resembled one another.<br>• In an experiment by Doshi and Hauser (Science Advances, July 2024), short stories by writers who borrowed AI's ideas were rated more creative, but the stories grew more similar to one another.<br>• Both studies measured how novel the ideas were. Whether an idea is fun to a particular person has not yet been measured.${BACK(3)}</span>`,
+    ],
+  },
+  zh: {
+    title: '不去驾驭AI',
+    notesTitle: 'Notes — Fact-checked by Claude',
+    notesDisclaimer: '本注释由 Claude（Anthropic 公司，Opus 5.5）生成并核实，用以检验正文中的事实陈述与观点是否妥当。',
+    body: `
+      <p>用AI写程序时，常会被AI的毛病和弱点困扰。记忆容量小、揣摩迎合、自作主张地推测、偷工减料。每次我都想办法，设法把它用得更顺手。</p>
+      <p>可是，好不容易想出的办法，到了下一代AI，常常什么都不用做就能办到${R(1)}。感觉像是白费了力气，不过我本来也不是想吃苦。</p>
+      <p>说到底，为了驾驭AI，真的有必要那么努力吗？</p>
+      <p>所谓的Vibe Coding，我从没学过；有效的提示词，我一个也不知道。</p>
+      <p>掌握巧妙控制不完美AI的技术，或许能比别人领先一步。但是，那一步迟早会被AI自己追上${R(2)}。我又不是为了工作，没必要勉强抢先。</p>
+      <p>我想做的是音乐播放器，而不是想学会让AI做音乐播放器的技术。</p>
+      <p>有时会有人对我说："我也想用AI做程序，请教教我怎么做。"</p>
+      <p>伤脑筋的是，我不知道怎么教。因为我自己全是AI教的。</p>
+      <p>"请做一个音乐播放器。"<br>"请做一个黑白棋游戏。"</p>
+      <p>都是从这一句话开始的。</p>
+      <p>最近，我的指令也变得相当偷懒了。</p>
+      <p>"请让外观更好看。"<br>"请让它跑得更快。"<br>"请做一个更强的思考程序。"</p>
+      <p>AI越来越聪明，我的指令却越来越显得没有智慧。</p>
+      <p>有时，我甚至会问这样的问题：</p>
+      <p>"接下来做什么好呢？"</p>
+      <p>幸好，这个问题还得不到令人满意的回答。</p>
+      <p>写程序的能力、设计的能力、修复故障的能力，我都希望它不断进步。</p>
+      <p>但是，唯独思考做什么才有趣的能力，进步得稍微慢一点也无妨${R(3)}。</p>
+      <p>被AI的弱点折腾了那么久，现在却为AI还留着弱点而高兴。真是任性。</p>
+      <p>如果有一天，这个问题也能得到满意的回答。</p>
+      <p>那我该怎么办呢？</p>
+    `,
+    notes: [
+      `<span id="fn1"><span class="fn-head">"好不容易想出的办法，到了下一代AI就不需要了"——大致合理，但并非一路直线。</span><br>・记忆容量：2022年11月ChatGPT公开时，其模型一次能处理约4千个token。2024年2月，Google在 Gemini 1.5 Pro 上试验性地提供了最多100万token（约合70万个英文单词）（Google官方博客，2024年2月15日）。<br>・偷工减料：2023年11月前后起，关于GPT-4 Turbo"偷懒（laziness）"的抱怨接连不断，OpenAI在2024年1月的更新中宣布"减少了偷懒"。不过，外部的代码编辑测试（Aider）却得出了反而更偷懒的结果。<br>・揣摩迎合：2025年4月25日的GPT-4o更新，因过度迎合用户，几天后就被撤回（OpenAI《Sycophancy in GPT-4o》，2025年4月29日）。弱点在反复修正与回退中逐渐减少。${BACK(1)}</span>`,
+      `<span id="fn2"><span class="fn-head">"那一步迟早会被AI自己追上"——部分合理。</span><br>・OpenAI在面向推理模型的指南（Reasoning best practices）中指出，要求模型"一步一步思考"并无必要，有时反而会降低性能。这是曾经的常用技巧被模型本身吸收的一个例子。<br>・另一方面，也是Vibe Coding一词的命名者安德烈·卡帕西，在2025年6月赞同了"上下文工程"（为下一步恰到好处地提供所需信息的技术）比"提示词工程"更重要的观点。<br>・措辞上的技巧正在被追上，但交给AI什么的功夫，反而越来越重要。${BACK(2)}</span>`,
+      `<span id="fn3"><span class="fn-head">思考做什么才有趣的能力，AI仍有不足——看法不一。</span><br>・斯坦福大学的Si、Yang、Hashimoto请100多位自然语言处理研究者，在隐去作者的情况下比较研究点子（2024年发表，ICLR 2025）。AI的点子被评为比专家的更"新颖"，但可行性略逊，而且AI给出的点子彼此相似。<br>・在Doshi与Hauser的实验（Science Advances，2024年7月）中，借用AI点子的作者写出的短篇被评为"更有创意"，但作品之间变得彼此相似。<br>・两项研究测量的都是点子的"新颖程度"。对某个人来说"是否有趣"，还没有被测量过。${BACK(3)}</span>`,
+    ],
+  },
+};
+
+let catBase = 'ja';
+
+function catSpeak() {
+  const vocabMap = {
+    en: ['MEOW','meow','mrrrow','mew','NYA!'],
+    zh: ['喵','喵呜','咪','喵！'],
+    ja: ['にゃあ','にゃ','にゃーん','みゃお','ニャ！'],
+  };
+  const vocab = vocabMap[catBase] || vocabMap.ja;
+  return vocab[Math.floor(Math.random() * vocab.length)];
+}
+
+function catBody() {
+  // 日本語本文の形（段落）はそのまま、文字だけにゃあにゃあする
+  return CONTENT.ja.body
+    .replace(/<p>[\s\S]*?<\/p>/g, () => `<p>${catSpeak()}</p>`);
+}
+
+function catNotes() {
+  // 注釈3個分のにゃあ
+  return Array.from({length: 3}, () => catSpeak());
+}
+
+const SUPPORTED_LANGS = ['ja','en','zh','cat'];
+const LANG_APP_ID = 'logue';
+function _langDetectFallback(){
+  try{ const list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'en'];
+    for(let i=0;i<list.length;i++){ const l=(list[i]||'').toLowerCase();
+      if(l.indexOf('ja')===0)return'ja'; if(l.indexOf('zh')===0)return'zh'; if(l.indexOf('en')===0)return'en'; }
+    return'en';
+  }catch(e){return'ja';}
+}
+let langMode    = window.MomoLang ? MomoLang.getMode(LANG_APP_ID) : 'auto';
+let currentLang = window.MomoLang ? MomoLang.resolve(LANG_APP_ID)
+                : (langMode==='auto' ? _langDetectFallback()
+                   : (SUPPORTED_LANGS.includes(langMode) ? langMode : _langDetectFallback()));
+
+function renderNotes(notesArray) {
+  const list = document.getElementById('footnotes-list');
+  if (!list) return;
+  list.innerHTML = notesArray.map(n => `<li>${n}</li>`).join('');
+}
+
+function applyLang() {
+  if (currentLang === 'cat') {
+    const t = catSpeak();
+    document.getElementById('entry-title').textContent  = t;
+    document.title = t + ' — MOMO Logue';
+    document.getElementById('entry-body').innerHTML     = catBody();
+    document.getElementById('footnotes-title').textContent = catSpeak();
+    // 断り書き（AI による事実確認）は猫語にしない：猫語を選ぶ直前の言語で出す
+    document.getElementById('footnotes-disclaimer').textContent = (CONTENT[((window.MomoLang && MomoLang.getCatBase) ? MomoLang.getCatBase(LANG_APP_ID) : catBase)] || CONTENT.ja).notesDisclaimer;
+    renderNotes(catNotes());
+    document.getElementById('nav-back').textContent     = catSpeak();
+    document.getElementById('footer-text').textContent  = catSpeak();
+  } else {
+    const c = CONTENT[currentLang] || CONTENT.ja;
+    document.getElementById('entry-title').textContent  = c.title;
+    document.title = c.title + ' — MOMO Logue';
+    document.getElementById('entry-body').innerHTML     = c.body;
+    document.getElementById('footnotes-title').textContent = c.notesTitle;
+    document.getElementById('footnotes-disclaimer').textContent = c.notesDisclaimer;
+    renderNotes(c.notes);
+    document.getElementById('nav-back').textContent     = '← Logue';
+    document.getElementById('footer-text').textContent  = '© MOMO Works';
+  }
+  const sel = document.getElementById('lang-select');
+  if (sel) sel.value = langMode;
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-Hans' : (currentLang === 'cat' ? catBase : currentLang);
+}
+
+function onLangChange(mode) {
+  if (mode === 'cat' && currentLang !== 'cat') catBase = currentLang;
+  langMode = mode;
+  currentLang = window.MomoLang ? MomoLang.setMode(LANG_APP_ID, mode)
+              : (mode === 'auto' ? _langDetectFallback()
+                 : (SUPPORTED_LANGS.includes(mode) ? mode : _langDetectFallback()));
+  document.querySelectorAll('.lang-select').forEach(s => s.value = mode);
+  applyLang();
+}
+
+applyLang();
+</script>
+</body>
+</html>
